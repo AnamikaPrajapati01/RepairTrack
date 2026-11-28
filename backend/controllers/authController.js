@@ -172,4 +172,31 @@ const loginUser = async (req, res) => {
   }
 };
 
-module.exports = {registerUser,loginUser,};
+
+const getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user,
+    });
+  } catch (error) {
+    console.error("Get current user error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching user information.",
+    });
+  }
+};
+
+
+module.exports = {registerUser,loginUser,  getMe};

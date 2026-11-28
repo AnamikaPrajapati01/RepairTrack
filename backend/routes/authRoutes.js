@@ -5,12 +5,16 @@ const router = express.Router();
 const {
   registerUser,
   loginUser,
+  getMe,
 } = require("../controllers/authController");
 
-// Customer registration
-router.post("/register", registerUser);
+const { protect } = require("../middleware/authMiddleware");
 
-// Customer login
+// Public routes
+router.post("/register", registerUser);
 router.post("/login", loginUser);
+
+// Protected route
+router.get("/me", protect, getMe);
 
 module.exports = router;
