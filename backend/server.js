@@ -14,6 +14,7 @@ app.use(express.json());
 
 // Authentication routes
 app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/users", require("./routes/userRoutes"));
 
 // Test route
 app.get("/", (req, res) => {
