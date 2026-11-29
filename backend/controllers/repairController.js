@@ -17,6 +17,68 @@ const generateRepairId = () => {
   return `RT-${date}-${randomCode}`;
 };
 
+// Send repair registration confirmation email
+const sendRepairReceivedNotification = async (repair) => {
+  try {
+    const customer = await Customer.findById(repair.customer);
+    const device = await Device.findById(repair.device);
+
+    if (!customer || !customer.email) {
+      throw new Error("Customer email address not found.");
+    }
+
+    const subject = `RepairTrack: Repair ${repair.repairId} registered`;
+
+    const message = `
+      <h2>Laptop Repair Successfully Registered!</h2>
+      <p>Hello ${customer.name},</p>
+      <p>Your laptop has been registered for repair successfully.</p>
+
+      <p><strong>Repair ID:</strong> ${repair.repairId}</p>
+      <p><strong>Laptop:</strong> ${device ? `${device.brand} ${device.model}` : "Laptop"}</p>
+      <p><strong>Problem:</strong> ${repair.problemDescription}</p>
+      <p><strong>Current Status:</strong> Received</p>
+
+      <p>You can use your Repair ID to track your repair progress.</p>
+      <p>Thank you for choosing RepairTrack.</p>
+    `;
+
+    let isSent = false;
+    let errorMessage = "";
+    let sentAt = null;
+
+    try {
+      await sendEmail({
+        to: customer.email,
+        subject,
+        html: message,
+      });
+
+      isSent = true;
+      sentAt = new Date();
+
+      console.log(`Repair confirmation email sent to ${customer.email}`);
+    } catch (emailError) {
+      errorMessage = emailError.message;
+      console.error("Repair confirmation email failed:", errorMessage);
+    }
+
+    await Notification.create({
+      customer: customer._id,
+      repair: repair._id,
+      email: customer.email,
+      subject,
+      message,
+      notificationType: "Repair Received",
+      isSent,
+      sentAt,
+      errorMessage,
+    });
+  } catch (error) {
+    console.error("Repair confirmation notification failed:", error.message);
+  }
+};
+
 // Register a new repair
 const createRepair = async (req, res) => {
   try {
@@ -105,6 +167,7 @@ const createRepair = async (req, res) => {
       repairStatus: "Received",
       receivedAt: new Date(),
     });
+    await sendRepairReceivedNotification(repair);
 
     const populatedRepair = await Repair.findById(repair._id)
       .populate("customer", "name email phone")
