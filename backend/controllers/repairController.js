@@ -6,6 +6,8 @@ const User = require("../models/User");
 const mongoose = require("mongoose");
 const crypto = require("crypto");
 const StatusHistory = require("../models/StatusHistory");
+const Notification = require("../models/Notification");
+const sendEmail = require("../services/emailService");
 
 // Generate a unique Repair ID
 const generateRepairId = () => {
@@ -173,6 +175,71 @@ const getRepairs = async (req, res) => {
   }
 };
 
+// Send and record a repair status notification
+const createStatusNotification = async (repair, status) => {
+  try {
+    const customer = await Customer.findById(repair.customer);
+
+    if (!customer || !customer.email) {
+      throw new Error("Customer email address not found.");
+    }
+
+    let notificationType = "Status Update";
+
+    if (status === "Ready for Pickup") {
+      notificationType = "Ready for Pickup";
+    } else if (status === "Completed") {
+      notificationType = "Repair Completed";
+    }
+
+    const subject = `RepairTrack: Your laptop repair is now ${status}`;
+
+    const message = `
+      <h2>Repair Status Update</h2>
+      <p>Hello ${customer.name},</p>
+      <p>Your laptop repair status has been updated.</p>
+      <p><strong>Repair ID:</strong> ${repair.repairId}</p>
+      <p><strong>Current Status:</strong> ${status}</p>
+      <p>Please contact the repair shop if you have any questions.</p>
+      <p>Thank you for using RepairTrack.</p>
+    `;
+
+    let isSent = false;
+    let errorMessage = "";
+    let sentAt = null;
+
+    try {
+      await sendEmail({
+        to: customer.email,
+        subject,
+        html: message,
+      });
+
+      isSent = true;
+      sentAt = new Date();
+      console.log(`Notification email sent to ${customer.email}`);
+    } catch (emailError) {
+      errorMessage = emailError.message;
+      console.error("Notification email failed:", errorMessage);
+    }
+
+    await Notification.create({
+      customer: customer._id,
+      repair: repair._id,
+      email: customer.email,
+      subject,
+      message,
+      notificationType,
+      isSent,
+      sentAt,
+      errorMessage,
+    });
+  } catch (error) {
+    // Do not fail the repair status update if notification processing fails.
+    console.error("Notification processing failed:", error.message);
+  }
+};
+
 
 const updateRepairStatus = async (req, res) => {
   try {
@@ -257,6 +324,8 @@ const updateRepairStatus = async (req, res) => {
       updatedBy: req.user.id,
       note: note || "",
     });
+
+    await createStatusNotification(repair, status);
 
     const updatedRepair = await Repair.findById(repair._id)
       .populate("customer", "name email phone")
