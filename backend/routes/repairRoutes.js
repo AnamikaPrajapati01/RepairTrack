@@ -3,11 +3,13 @@ const express = require("express");
 const router = express.Router();
 
 
+
 const {
   createRepair,
   getRepairs,
   updateRepairStatus,
   getRepairHistory,
+  getMyRepairs,
 } = require("../controllers/repairController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -40,5 +42,13 @@ router.patch(
 
 // Get repair history
 router.get("/:id/history", protect, getRepairHistory);
+
+// Get repairs for the authenticated customer
+router.get(
+  "/my-repairs",
+  protect,
+  authorizeRoles("customer"),
+  getMyRepairs
+);
 
 module.exports = router;

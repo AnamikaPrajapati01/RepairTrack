@@ -352,9 +352,43 @@ const getRepairHistory = async (req, res) => {
   }
 };
 
+// Get repairs belonging to the logged-in customer
+const getMyRepairs = async (req, res) => {
+  try {
+    // Find the customer profile linked to this login account
+    const customer = await Customer.findOne({ user: req.user.id });
+
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer profile not found.",
+      });
+    }
+
+    // Retrieve only this customer's repairs
+    const repairs = await Repair.find({ customer: customer._id })
+      .populate("device", "brand model serialNumber specifications")
+      .populate("technician", "name email phone")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: repairs.length,
+      repairs,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve your repairs.",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   createRepair,
   getRepairs,
     updateRepairStatus,
     getRepairHistory,
+    getMyRepairs,
 };
