@@ -2,14 +2,17 @@
 const express = require("express");
 const router = express.Router();
 
+
 const {
   createRepair,
   getRepairs,
   updateRepairStatus,
+  getRepairHistory,
 } = require("../controllers/repairController");
 
 const { protect } = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/authorizeRoles");
+
 
 // Register a repair
 router.post(
@@ -34,5 +37,8 @@ router.patch(
   authorizeRoles("admin", "technician"),
   updateRepairStatus
 );
+
+// Get repair history
+router.get("/:id/history", protect, getRepairHistory);
 
 module.exports = router;

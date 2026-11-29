@@ -278,10 +278,83 @@ const updateRepairStatus = async (req, res) => {
   }
 };
 
+// Get complete repair status history
+const getRepairHistory = async (req, res) => {
+  try {
+    const { id } = req.params;
 
+    // Validate repair ID
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid repair ID.",
+      });
+    }
+
+    // Find repair
+    const repair = await Repair.findById(id);
+
+    if (!repair) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair not found.",
+      });
+    }
+
+    // Check access permissions
+    if (req.user.role === "technician") {
+      if (
+        !repair.technician ||
+        repair.technician.toString() !== req.user.id
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only view history for your assigned repairs.",
+        });
+      }
+    } else if (req.user.role === "customer") {
+      const customer = await Customer.findOne({ user: req.user.id });
+
+      if (
+        !customer ||
+        repair.customer.toString() !== customer._id.toString()
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only view your own repair history.",
+        });
+      }
+    } else if (req.user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied.",
+      });
+    }
+
+    // Retrieve history in chronological order
+    const history = await StatusHistory.find({ repair: repair._id })
+      .populate("updatedBy", "name role")
+      .sort({ createdAt: 1 });
+
+    return res.status(200).json({
+      success: true,
+      count: history.length,
+      repairId: repair.repairId,
+      currentStatus: repair.repairStatus,
+      history,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve repair history.",
+      error: error.message,
+    });
+  }
+};
 
 module.exports = {
   createRepair,
   getRepairs,
     updateRepairStatus,
+    getRepairHistory,
 };
