@@ -17,6 +17,7 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/customers", require("./routes/customerRoutes"));
 app.use("/api/devices", require("./routes/deviceRoutes"));
+app.use("/api/repairs", require("./routes/repairRoutes"));
 
 // Test route
 app.get("/", (req, res) => {
