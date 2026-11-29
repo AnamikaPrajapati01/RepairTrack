@@ -5,6 +5,7 @@ const router = express.Router();
 const {
   createRepair,
   getRepairs,
+  updateRepairStatus,
 } = require("../controllers/repairController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -18,12 +19,20 @@ router.post(
   createRepair
 );
 
-// Get all repairs with optional filters
+// Get all repairs
 router.get(
   "/",
   protect,
   authorizeRoles("admin", "technician"),
   getRepairs
+);
+
+// Update repair status
+router.patch(
+  "/:id/status",
+  protect,
+  authorizeRoles("admin", "technician"),
+  updateRepairStatus
 );
 
 module.exports = router;

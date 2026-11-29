@@ -5,6 +5,7 @@ const Device = require("../models/Device");
 const User = require("../models/User");
 const mongoose = require("mongoose");
 const crypto = require("crypto");
+const StatusHistory = require("../models/StatusHistory");
 
 // Generate a unique Repair ID
 const generateRepairId = () => {
@@ -172,7 +173,115 @@ const getRepairs = async (req, res) => {
   }
 };
 
+
+const updateRepairStatus = async (req, res) => {
+  try {
+    const { status, note } = req.body;
+    const { id } = req.params;
+
+    const allowedStatuses = [
+      "Received",
+      "Diagnosing",
+      "Waiting for Parts",
+      "Repairing",
+      "Testing",
+      "Ready for Pickup",
+      "Completed",
+    ];
+
+    // Validate status
+    if (!status || !allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid repair status.",
+        allowedStatuses,
+      });
+    }
+
+    // Validate repair ID
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid repair ID.",
+      });
+    }
+
+    // Find repair
+    const repair = await Repair.findById(id);
+
+    if (!repair) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair record not found.",
+      });
+    }
+
+    // Technicians can update only repairs assigned to them
+    if (
+      req.user.role === "technician" &&
+      (!repair.technician ||
+        repair.technician.toString() !== req.user.id)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only update repairs assigned to you.",
+      });
+    }
+
+    const previousStatus = repair.repairStatus;
+
+    // Prevent unnecessary duplicate status history
+    if (previousStatus === status) {
+      return res.status(400).json({
+        success: false,
+        message: "Repair already has this status.",
+      });
+    }
+
+    // Update repair
+    repair.repairStatus = status;
+
+    if (status === "Completed") {
+      repair.completedAt = new Date();
+    } else {
+      repair.completedAt = undefined;
+    }
+
+    await repair.save();
+
+    // Record status change
+    await StatusHistory.create({
+      repair: repair._id,
+      previousStatus,
+      newStatus: status,
+      updatedBy: req.user.id,
+      note: note || "",
+    });
+
+    const updatedRepair = await Repair.findById(repair._id)
+      .populate("customer", "name email phone")
+      .populate("device", "brand model serialNumber")
+      .populate("technician", "name email");
+
+    return res.status(200).json({
+      success: true,
+      message: "Repair status updated successfully.",
+      repair: updatedRepair,
+    });
+  } catch (error) {
+    console.error("Repair status update error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating repair status.",
+    });
+  }
+};
+
+
+
 module.exports = {
   createRepair,
   getRepairs,
+    updateRepairStatus,
 };
