@@ -57,7 +57,7 @@ function Auth({ mode }) {
 
       if (data.token) {
         sessionStorage.setItem("repairTrackToken", data.token);
-        navigate("/");
+        navigate("/dashboard");
       } else {
         navigate("/login");
       }

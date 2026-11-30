@@ -314,3 +314,204 @@ footer {
     padding: 25px 20px;
   }
 }
+
+
+
+.dashboard-page {
+  min-height: 100vh;
+  background: #f4f7fb;
+}
+
+.dashboard-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 8%;
+  background: white;
+  border-bottom: 1px solid #e5eaf1;
+}
+
+.dashboard-brand {
+  color: #2563eb;
+  font-size: 23px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.dashboard-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.dashboard-nav-actions button {
+  border: none;
+  background: #2563eb;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.dashboard-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 45px 24px;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.dashboard-heading h1 {
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.dashboard-heading p:last-child {
+  color: #64748b;
+}
+
+.track-new-button {
+  background: #2563eb;
+  color: white;
+  text-decoration: none;
+  padding: 12px 18px;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 38px;
+}
+
+.stat-card {
+  background: white;
+  padding: 23px;
+  border-radius: 12px;
+  border: 1px solid #e5eaf1;
+}
+
+.stat-card span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.stat-card h2 {
+  margin-top: 12px;
+  font-size: 30px;
+  color: #2563eb;
+}
+
+.repairs-section > h2 {
+  margin-bottom: 20px;
+}
+
+.repair-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.repair-card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid #e5eaf1;
+}
+
+.repair-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.repair-card-top small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.repair-card-top h3 {
+  margin-top: 6px;
+  font-size: 17px;
+}
+
+.repair-card-details {
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.repair-view-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.empty-dashboard {
+  background: white;
+  padding: 40px 20px;
+  text-align: center;
+  border-radius: 12px;
+}
+
+.empty-dashboard p {
+  color: #64748b;
+  margin: 12px 0 20px;
+}
+
+.empty-dashboard a {
+  color: #2563eb;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.dashboard-message {
+  padding: 25px 0;
+  color: #64748b;
+}
+
+@media (max-width: 750px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .repair-list {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-navbar {
+    padding: 18px 5%;
+  }
+}
+
+@media (max-width: 450px) {
+  .dashboard-nav-actions {
+    gap: 10px;
+  }
+
+  .dashboard-nav-actions span {
+    display: none;
+  }
+
+  .dashboard-content {
+    padding: 30px 16px;
+  }
+}

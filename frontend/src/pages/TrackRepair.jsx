@@ -1,9 +1,14 @@
-
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import "../App.css";
 
+
+
 function App() {
-  const [repairId, setRepairId] = useState("");
+  const location = useLocation();
+ const [repairId, setRepairId] = useState(
+  location.state?.repairId || ""
+);
   const [phone, setPhone] = useState("");
   const [repair, setRepair] = useState(null);
   const [error, setError] = useState("");
