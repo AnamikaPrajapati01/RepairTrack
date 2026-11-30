@@ -517,10 +517,83 @@ const getMyRepairs = async (req, res) => {
   }
 };
 
+// Track a repair using Repair ID and registered phone number
+const trackRepair = async (req, res) => {
+  try {
+    const { repairId, phone } = req.body;
+
+    if (!repairId || !phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Repair ID and registered phone number are required.",
+      });
+    }
+
+    // Find repair using its unique Repair ID
+    const repair = await Repair.findOne({
+      repairId: repairId.trim().toUpperCase(),
+    });
+
+    if (!repair) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair not found. Please check your Repair ID and phone number.",
+      });
+    }
+
+    // Verify the registered customer phone number
+    const customer = await Customer.findById(repair.customer);
+
+    if (!customer || customer.phone.trim() !== phone.trim()) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair not found. Please check your Repair ID and phone number.",
+      });
+    }
+
+    // Retrieve laptop details
+    const device = await Device.findById(repair.device);
+
+    // Retrieve status timeline
+    const history = await StatusHistory.find({
+      repair: repair._id,
+    })
+      .select("previousStatus newStatus createdAt")
+      .sort({ createdAt: 1 });
+
+    return res.status(200).json({
+      success: true,
+      repair: {
+        repairId: repair.repairId,
+        customerName: customer.name,
+        device: device
+          ? {
+              brand: device.brand,
+              model: device.model,
+            }
+          : null,
+        problemDescription: repair.problemDescription,
+        repairStatus: repair.repairStatus,
+        estimatedDuration: repair.estimatedDuration,
+        receivedAt: repair.receivedAt,
+        completedAt: repair.completedAt,
+        history,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to track repair.",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   createRepair,
   getRepairs,
     updateRepairStatus,
     getRepairHistory,
     getMyRepairs,
+    trackRepair,
 };

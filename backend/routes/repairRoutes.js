@@ -10,10 +10,12 @@ const {
   updateRepairStatus,
   getRepairHistory,
   getMyRepairs,
+    trackRepair,
 } = require("../controllers/repairController");
 
 const { protect } = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/authorizeRoles");
+
 
 
 // Register a repair
@@ -40,6 +42,9 @@ router.patch(
   updateRepairStatus
 );
 
+// Track repair by tracking number
+router.post("/track", trackRepair);
+
 // Get repair history
 router.get("/:id/history", protect, getRepairHistory);
 
@@ -50,5 +55,7 @@ router.get(
   authorizeRoles("customer"),
   getMyRepairs
 );
+
+
 
 module.exports = router;
