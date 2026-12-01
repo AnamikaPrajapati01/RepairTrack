@@ -38,6 +38,7 @@ function Auth({ mode }) {
             password: form.password,
           };
 
+      // Login or register request
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/auth/${endpoint}`,
         {
@@ -56,10 +57,46 @@ function Auth({ mode }) {
       }
 
       if (data.token) {
+        // Save authentication token
         sessionStorage.setItem("repairTrackToken", data.token);
-        navigate("/dashboard");
+
+        if (isRegister) {
+          // Newly registered customers go to their dashboard
+          navigate("/dashboard");
+          return;
+        }
+
+        // Get the logged-in user's information
+        const userResponse = await fetch(
+          `${import.meta.env.VITE_API_URL}/auth/me`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${data.token}`,
+            },
+          }
+        );
+
+        const userData = await userResponse.json();
+
+        if (!userResponse.ok) {
+          throw new Error(
+            userData.message || "Unable to verify user information."
+          );
+        }
+
+        const role = userData.user?.role;
+
+        // Redirect based on user role
+        if (role === "admin" || role === "technician") {
+          navigate("/staff-dashboard");
+        } else if (role === "customer") {
+          navigate("/dashboard");
+        } else {
+          throw new Error("Invalid user role.");
+        }
       } else {
-        navigate("/login");
+        throw new Error("Authentication token was not received.");
       }
     } catch (err) {
       setError(err.message);
