@@ -24,7 +24,6 @@ function StaffDashboard() {
   const [user, setUser] = useState(null);
 
   const [statusDrafts, setStatusDrafts] = useState({});
-  const [notes, setNotes] = useState({});
   const [updatingId, setUpdatingId] = useState(null);
 
   // Fetch repairs from backend
@@ -107,10 +106,13 @@ function StaffDashboard() {
   const handleStatusUpdate = async (repair) => {
     const token = sessionStorage.getItem("repairTrackToken");
 
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     const newStatus =
       statusDrafts[repair._id] ?? repair.repairStatus;
-
-    const note = notes[repair._id] || "";
 
     if (newStatus === repair.repairStatus) {
       setError("Please select a different repair status.");
@@ -133,7 +135,6 @@ function StaffDashboard() {
           },
           body: JSON.stringify({
             status: newStatus,
-            note,
           }),
         }
       );
@@ -141,16 +142,17 @@ function StaffDashboard() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to update repair status.");
+        throw new Error(
+          data.message || "Failed to update repair status."
+        );
       }
 
       // Refresh repair records
       await fetchRepairs(token);
 
-      // Clear the update note
-      setNotes((previous) => ({
+      setStatusDrafts((previous) => ({
         ...previous,
-        [repair._id]: "",
+        [repair._id]: newStatus,
       }));
 
       setSuccess(
@@ -189,9 +191,13 @@ function StaffDashboard() {
 
       {loading && <p>Loading repairs...</p>}
 
-      {error && <p className="error-message">{error}</p>}
+      {error && (
+        <p className="error-message">{error}</p>
+      )}
 
-      {success && <p className="success-message">{success}</p>}
+      {success && (
+        <p className="success-message">{success}</p>
+      )}
 
       {!loading && !error && filteredRepairs.length === 0 && (
         <p>No repair records found.</p>
@@ -234,7 +240,9 @@ function StaffDashboard() {
 
             <p>
               <strong>Received:</strong>{" "}
-              {new Date(repair.receivedAt).toLocaleDateString()}
+              {repair.receivedAt
+                ? new Date(repair.receivedAt).toLocaleDateString()
+                : "N/A"}
             </p>
 
             <hr />
@@ -261,20 +269,6 @@ function StaffDashboard() {
                 </option>
               ))}
             </select>
-
-            <label>Update Note (Optional)</label>
-
-            <textarea
-              placeholder="Enter repair progress details..."
-              value={notes[repair._id] || ""}
-              onChange={(e) =>
-                setNotes((previous) => ({
-                  ...previous,
-                  [repair._id]: e.target.value,
-                }))
-              }
-              disabled={updatingId === repair._id}
-            />
 
             <button
               onClick={() => handleStatusUpdate(repair)}
