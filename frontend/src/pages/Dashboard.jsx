@@ -14,6 +14,30 @@ const repairStatuses = [
   "Completed",
 ];
 
+function getStatusClass(status) {
+  const statusClasses = {
+    Received: "received",
+    Diagnosing: "diagnosing",
+    "Waiting for Parts": "waiting",
+    Repairing: "repairing",
+    Testing: "testing",
+    "Ready for Pickup": "ready",
+    Completed: "completed",
+  };
+
+  return statusClasses[status] || "default";
+}
+
+function formatDate(date) {
+  if (!date) return "Not available";
+
+  return new Date(date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -51,15 +75,12 @@ function Dashboard() {
         }
 
         if (!response.ok) {
-          throw new Error(
-            data.message || "Failed to load repairs."
-          );
+          throw new Error(data.message || "Failed to load repairs.");
         }
 
         const repairRecords = data.repairs || [];
         setRepairs(repairRecords);
 
-        // Fetch status history for each repair
         const historyResults = await Promise.all(
           repairRecords.map(async (repair) => {
             try {
@@ -76,8 +97,7 @@ function Dashboard() {
 
               if (!historyResponse.ok) {
                 throw new Error(
-                  historyData.message ||
-                    "Unable to load repair history."
+                  historyData.message || "Unable to load repair history."
                 );
               }
 
@@ -123,7 +143,6 @@ function Dashboard() {
     fetchRepairs();
   }, [navigate]);
 
-  // Repair statistics
   const readyCount = repairs.filter(
     (repair) => repair.repairStatus === "Ready for Pickup"
   ).length;
@@ -139,7 +158,6 @@ function Dashboard() {
       )
   ).length;
 
-  // Logout
   const logout = () => {
     sessionStorage.removeItem("repairTrackToken");
     navigate("/login");
@@ -149,12 +167,18 @@ function Dashboard() {
     <main className="dashboard-page">
       <header className="dashboard-navbar">
         <Link to="/" className="dashboard-brand">
-          RepairTrack
+          <span className="dashboard-brand-icon">R</span>
+          <span>RepairTrack</span>
         </Link>
 
         <div className="dashboard-nav-actions">
-          <span>Customer Dashboard</span>
-          <button onClick={logout}>Logout</button>
+          <span className="dashboard-portal-label">
+            Customer Portal
+          </span>
+
+          <button onClick={logout} className="dashboard-logout">
+            Logout
+          </button>
         </div>
       </header>
 
@@ -162,57 +186,93 @@ function Dashboard() {
         <div className="dashboard-heading">
           <div>
             <p className="eyebrow">CUSTOMER PORTAL</p>
-            <h1>My Dashboard</h1>
+            <h1>Welcome to Your Dashboard</h1>
             <p>
-              View and track the progress of your laptop repairs.
+              Keep track of your laptop repairs and stay updated
+              on their progress.
             </p>
           </div>
 
           <Link to="/" className="track-new-button">
-            Track a Repair
+            + Track a Repair
           </Link>
         </div>
 
         {loading ? (
-          <p className="dashboard-message">
-            Loading your repairs...
-          </p>
+          <div className="dashboard-message">
+            <p>Loading your repair information...</p>
+          </div>
         ) : error ? (
-          <div className="error">{error}</div>
+          <div className="dashboard-error">
+            <strong>Unable to load your dashboard</strong>
+            <p>{error}</p>
+            <button onClick={() => window.location.reload()}>
+              Try Again
+            </button>
+          </div>
         ) : (
           <>
-            {/* Repair Statistics */}
             <section className="stats-grid">
-              <div className="stat-card">
-                <span>Total Repairs</span>
+              <article className="stat-card">
+                <div className="stat-card-top">
+                  <span>Total Repairs</span>
+                  <span className="stat-icon">▣</span>
+                </div>
                 <h2>{repairs.length}</h2>
-              </div>
+                <p>All registered repairs</p>
+              </article>
 
-              <div className="stat-card">
-                <span>In Progress</span>
+              <article className="stat-card">
+                <div className="stat-card-top">
+                  <span>In Progress</span>
+                  <span className="stat-icon">◷</span>
+                </div>
                 <h2>{activeCount}</h2>
-              </div>
+                <p>Currently being handled</p>
+              </article>
 
-              <div className="stat-card">
-                <span>Ready for Pickup</span>
+              <article className="stat-card">
+                <div className="stat-card-top">
+                  <span>Ready for Pickup</span>
+                  <span className="stat-icon">✓</span>
+                </div>
                 <h2>{readyCount}</h2>
-              </div>
+                <p>Repairs ready to collect</p>
+              </article>
 
-              <div className="stat-card">
-                <span>Completed</span>
+              <article className="stat-card">
+                <div className="stat-card-top">
+                  <span>Completed</span>
+                  <span className="stat-icon">★</span>
+                </div>
                 <h2>{completedCount}</h2>
-              </div>
+                <p>Successfully completed</p>
+              </article>
             </section>
 
-            {/* Customer Repairs */}
             <section className="repairs-section">
-              <h2>My Laptop Repairs</h2>
+              <div className="repairs-section-heading">
+                <div>
+                  <p className="eyebrow">YOUR SERVICE RECORDS</p>
+                  <h2>My Laptop Repairs</h2>
+                  <p>
+                    Review repair details, current status, and updates
+                    from the repair team.
+                  </p>
+                </div>
+
+                <span className="repair-count">
+                  {repairs.length} {repairs.length === 1 ? "Repair" : "Repairs"}
+                </span>
+              </div>
 
               {repairs.length === 0 ? (
                 <div className="empty-dashboard">
+                  <div className="empty-dashboard-icon">⌕</div>
                   <h3>No repairs found</h3>
                   <p>
-                    Your registered laptop repairs will appear here.
+                    You do not have any registered laptop repairs yet.
+                    Your repair records will appear here.
                   </p>
                   <Link to="/">Track a Repair</Link>
                 </div>
@@ -225,51 +285,61 @@ function Dashboard() {
 
                     const history = (
                       historyByRepair[repair._id] || []
-                    ).slice().reverse();
+                    )
+                      .slice()
+                      .reverse();
 
                     return (
-                      <article
-                        className="repair-card"
-                        key={repair._id}
-                      >
-                        {/* Repair Information */}
+                      <article className="repair-card" key={repair._id}>
                         <div className="repair-card-top">
                           <div>
-                            <small>REPAIR ID</small>
+                            <small className="repair-id-label">
+                              REPAIR REFERENCE
+                            </small>
                             <h3>{repair.repairId}</h3>
                           </div>
 
-                          <span className="status">
+                          <span
+                            className={`status-badge ${getStatusClass(
+                              repair.repairStatus
+                            )}`}
+                          >
                             {repair.repairStatus}
                           </span>
                         </div>
 
                         <div className="repair-card-details">
-                          <p>
-                            <strong>Laptop:</strong>{" "}
-                            {repair.device
-                              ? `${repair.device.brand} ${repair.device.model}`
-                              : "Not available"}
-                          </p>
+                          <div className="repair-detail-item">
+                            <span>Laptop</span>
+                            <strong>
+                              {repair.device
+                                ? `${repair.device.brand} ${repair.device.model}`
+                                : "Not available"}
+                            </strong>
+                          </div>
 
-                          <p>
-                            <strong>Problem:</strong>{" "}
-                            {repair.problemDescription}
-                          </p>
+                          <div className="repair-detail-item">
+                            <span>Date Received</span>
+                            <strong>{formatDate(repair.receivedAt)}</strong>
+                          </div>
 
-                          <p>
-                            <strong>Received:</strong>{" "}
-                            {repair.receivedAt
-                              ? new Date(
-                                  repair.receivedAt
-                                ).toLocaleDateString()
-                              : "Not available"}
-                          </p>
+                          <div className="repair-detail-item repair-detail-problem">
+                            <span>Reported Problem</span>
+                            <strong>
+                              {repair.problemDescription || "Not available"}
+                            </strong>
+                          </div>
                         </div>
 
-                        {/* Visual Repair Progress */}
                         <div className="customer-progress-section">
-                          <h4>Repair Progress</h4>
+                          <div className="progress-heading">
+                            <h4>Repair Progress</h4>
+                            <span>
+                              {currentIndex >= 0
+                                ? `${currentIndex + 1} of ${repairStatuses.length} stages`
+                                : "Status update pending"}
+                            </span>
+                          </div>
 
                           <div className="customer-progress">
                             {repairStatuses.map((status, index) => {
@@ -277,17 +347,14 @@ function Dashboard() {
                                 currentIndex >= 0 &&
                                 index < currentIndex;
 
-                              const isCurrent =
-                                index === currentIndex;
+                              const isCurrent = index === currentIndex;
 
                               return (
                                 <div
                                   key={status}
                                   className={`customer-progress-step ${
                                     isCompleted ? "completed" : ""
-                                  } ${
-                                    isCurrent ? "current" : ""
-                                  }`}
+                                  } ${isCurrent ? "current" : ""}`}
                                 >
                                   <span className="progress-dot">
                                     {isCompleted ? "✓" : index + 1}
@@ -302,10 +369,14 @@ function Dashboard() {
                           </div>
                         </div>
 
-                        {/* Repair Status History */}
                         <details className="customer-history">
                           <summary>
-                            View Status History ({history.length})
+                            <span>
+                              Status History ({history.length})
+                            </span>
+                            <span className="history-summary-hint">
+                              View updates
+                            </span>
                           </summary>
 
                           {historyErrors[repair._id] ? (
@@ -324,8 +395,7 @@ function Dashboard() {
                                   key={entry._id}
                                 >
                                   <strong>
-                                    {entry.previousStatus} →{" "}
-                                    {entry.newStatus}
+                                    {entry.previousStatus} → {entry.newStatus}
                                   </strong>
 
                                   <p>
@@ -346,13 +416,19 @@ function Dashboard() {
                           )}
                         </details>
 
-                        <Link
-                          to="/"
-                          state={{ repairId: repair.repairId }}
-                          className="repair-view-link"
-                        >
-                          View Repair Tracking
-                        </Link>
+                        <div className="repair-card-footer">
+                          <span>
+                            Keep your repair reference for future enquiries.
+                          </span>
+
+                          <Link
+                            to="/"
+                            state={{ repairId: repair.repairId }}
+                            className="repair-view-link"
+                          >
+                            View Tracking →
+                          </Link>
+                        </div>
                       </article>
                     );
                   })}

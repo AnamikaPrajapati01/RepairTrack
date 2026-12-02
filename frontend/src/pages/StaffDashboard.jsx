@@ -22,11 +22,9 @@ function StaffDashboard() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [user, setUser] = useState(null);
-
   const [statusDrafts, setStatusDrafts] = useState({});
   const [updatingId, setUpdatingId] = useState(null);
 
-  // Fetch repairs from backend
   const fetchRepairs = async (token) => {
     const response = await fetch(
       `${import.meta.env.VITE_API_URL}/repairs`,
@@ -46,7 +44,6 @@ function StaffDashboard() {
     setRepairs(data.repairs || []);
   };
 
-  // Verify logged-in user and load repairs
   useEffect(() => {
     const initializeDashboard = async () => {
       try {
@@ -85,7 +82,6 @@ function StaffDashboard() {
         }
 
         setUser(loggedInUser);
-
         await fetchRepairs(token);
       } catch (err) {
         setError(err.message);
@@ -97,12 +93,60 @@ function StaffDashboard() {
     initializeDashboard();
   }, [navigate]);
 
-  // Search repairs by Repair ID
-  const filteredRepairs = repairs.filter((repair) =>
-    repair.repairId?.toLowerCase().includes(search.toLowerCase())
-  );
+  // Dashboard statistics
+  const totalRepairs = repairs.length;
 
-  // Update repair status
+  const completedRepairs = repairs.filter(
+    (repair) => repair.repairStatus === "Completed"
+  ).length;
+
+  const readyRepairs = repairs.filter(
+    (repair) => repair.repairStatus === "Ready for Pickup"
+  ).length;
+
+  const activeRepairs = repairs.filter(
+    (repair) =>
+      !["Completed", "Ready for Pickup"].includes(
+        repair.repairStatus
+      )
+  ).length;
+
+  // Search by repair ID, customer, phone, or laptop
+  const filteredRepairs = repairs.filter((repair) => {
+    const searchValue = search.toLowerCase();
+
+    return [
+      repair.repairId,
+      repair.customer?.name,
+      repair.customer?.phone,
+      repair.device?.brand,
+      repair.device?.model,
+    ].some((value) =>
+      String(value || "").toLowerCase().includes(searchValue)
+    );
+  });
+
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Received":
+        return "received";
+      case "Diagnosing":
+        return "diagnosing";
+      case "Waiting for Parts":
+        return "waiting";
+      case "Repairing":
+        return "repairing";
+      case "Testing":
+        return "testing";
+      case "Ready for Pickup":
+        return "ready";
+      case "Completed":
+        return "completed";
+      default:
+        return "default";
+    }
+  };
+
   const handleStatusUpdate = async (repair) => {
     const token = sessionStorage.getItem("repairTrackToken");
 
@@ -147,7 +191,6 @@ function StaffDashboard() {
         );
       }
 
-      // Refresh repair records
       await fetchRepairs(token);
 
       setStatusDrafts((previous) => ({
@@ -165,122 +208,260 @@ function StaffDashboard() {
     }
   };
 
-  // Logout
   const handleLogout = () => {
     sessionStorage.removeItem("repairTrackToken");
     navigate("/login");
   };
 
   return (
-    <div className="dashboard-container">
-      <header className="dashboard-header">
-        <h1>RepairTrack Staff Dashboard</h1>
-        <button onClick={handleLogout}>Logout</button>
+    <div className="staff-dashboard">
+      <header className="staff-header">
+        <div className="staff-brand">
+          <div className="staff-brand-icon">R</div>
+          <div>
+            <h1>RepairTrack</h1>
+            <span>Repair Management System</span>
+          </div>
+        </div>
+
+        <div className="staff-header-right">
+          <div className="staff-user-info">
+            <div className="staff-avatar">
+              {user?.name?.charAt(0)?.toUpperCase() || "S"}
+            </div>
+            <div>
+              <strong>{user?.name || "Staff Member"}</strong>
+              <span>{user?.role || "Staff"}</span>
+            </div>
+          </div>
+
+          <button
+            className="staff-logout-button"
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
+        </div>
       </header>
 
-      <h2>Repair Management</h2>
-
-      {user && <p>Logged in as: {user.role}</p>}
-
-      <input
-        type="text"
-        placeholder="Search by Repair ID"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      {loading && <p>Loading repairs...</p>}
-
-      {error && (
-        <p className="error-message">{error}</p>
-      )}
-
-      {success && (
-        <p className="success-message">{success}</p>
-      )}
-
-      {!loading && !error && filteredRepairs.length === 0 && (
-        <p>No repair records found.</p>
-      )}
-
-      <div className="repair-list">
-        {filteredRepairs.map((repair) => (
-          <div className="repair-card" key={repair._id}>
-            <h3>{repair.repairId}</h3>
-
+      <main className="staff-main">
+        <section className="staff-welcome">
+          <div>
+            <p className="staff-eyebrow">STAFF WORKSPACE</p>
+            <h2>Repair Management</h2>
             <p>
-              <strong>Current Status:</strong>{" "}
-              {repair.repairStatus}
+              Monitor repair requests and keep customers updated
+              on their device repairs.
             </p>
-
-            <p>
-              <strong>Customer:</strong>{" "}
-              {repair.customer?.name || "N/A"}
-            </p>
-
-            <p>
-              <strong>Phone:</strong>{" "}
-              {repair.customer?.phone || "N/A"}
-            </p>
-
-            <p>
-              <strong>Laptop:</strong>{" "}
-              {repair.device?.brand} {repair.device?.model}
-            </p>
-
-            <p>
-              <strong>Problem:</strong>{" "}
-              {repair.problemDescription}
-            </p>
-
-            <p>
-              <strong>Technician:</strong>{" "}
-              {repair.technician?.name || "Not assigned"}
-            </p>
-
-            <p>
-              <strong>Received:</strong>{" "}
-              {repair.receivedAt
-                ? new Date(repair.receivedAt).toLocaleDateString()
-                : "N/A"}
-            </p>
-
-            <hr />
-
-            <h4>Update Repair Status</h4>
-
-            <label>Select New Status</label>
-
-            <select
-              value={
-                statusDrafts[repair._id] ?? repair.repairStatus
-              }
-              onChange={(e) =>
-                setStatusDrafts((previous) => ({
-                  ...previous,
-                  [repair._id]: e.target.value,
-                }))
-              }
-              disabled={updatingId === repair._id}
-            >
-              {repairStatuses.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-
-            <button
-              onClick={() => handleStatusUpdate(repair)}
-              disabled={updatingId === repair._id}
-            >
-              {updatingId === repair._id
-                ? "Updating..."
-                : "Update Status"}
-            </button>
           </div>
-        ))}
-      </div>
+        </section>
+
+        <section className="staff-stats">
+          <div className="staff-stat-card">
+            <span className="staff-stat-icon">▦</span>
+            <div>
+              <p>Total Repairs</p>
+              <h3>{totalRepairs}</h3>
+            </div>
+          </div>
+
+          <div className="staff-stat-card">
+            <span className="staff-stat-icon">◷</span>
+            <div>
+              <p>Active Repairs</p>
+              <h3>{activeRepairs}</h3>
+            </div>
+          </div>
+
+          <div className="staff-stat-card">
+            <span className="staff-stat-icon">✓</span>
+            <div>
+              <p>Ready for Pickup</p>
+              <h3>{readyRepairs}</h3>
+            </div>
+          </div>
+
+          <div className="staff-stat-card">
+            <span className="staff-stat-icon">✔</span>
+            <div>
+              <p>Completed</p>
+              <h3>{completedRepairs}</h3>
+            </div>
+          </div>
+        </section>
+
+        <section className="staff-repairs-section">
+          <div className="staff-section-heading">
+            <div>
+              <h2>All Repair Records</h2>
+              <p>View and manage customer repair requests.</p>
+            </div>
+            <span className="staff-record-count">
+              {filteredRepairs.length} records
+            </span>
+          </div>
+
+          <div className="staff-search">
+            <span>⌕</span>
+            <input
+              type="text"
+              placeholder="Search by repair ID, customer, phone or laptop..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          {error && (
+            <div className="staff-alert staff-alert-error">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="staff-alert staff-alert-success">
+              {success}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="staff-empty-state">
+              <p>Loading repair records...</p>
+            </div>
+          ) : filteredRepairs.length === 0 ? (
+            <div className="staff-empty-state">
+              <div className="staff-empty-icon">⌕</div>
+              <h3>No repair records found</h3>
+              <p>
+                {search
+                  ? "Try searching with a different keyword."
+                  : "There are currently no repair records available."}
+              </p>
+            </div>
+          ) : (
+            <div className="staff-repair-grid">
+              {filteredRepairs.map((repair) => (
+                <article
+                  className="staff-repair-card"
+                  key={repair._id}
+                >
+                  <div className="staff-card-top">
+                    <div>
+                      <span className="staff-card-label">
+                        REPAIR ID
+                      </span>
+                      <h3>{repair.repairId}</h3>
+                    </div>
+
+                    <span
+                      className={`staff-status-badge ${getStatusClass(
+                        repair.repairStatus
+                      )}`}
+                    >
+                      {repair.repairStatus}
+                    </span>
+                  </div>
+
+                  <div className="staff-card-details">
+                    <div>
+                      <span>Customer</span>
+                      <strong>
+                        {repair.customer?.name || "N/A"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Phone</span>
+                      <strong>
+                        {repair.customer?.phone || "N/A"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Laptop</span>
+                      <strong>
+                        {repair.device?.brand || ""}{" "}
+                        {repair.device?.model || "N/A"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Technician</span>
+                      <strong>
+                        {repair.technician?.name || "Not assigned"}
+                      </strong>
+                    </div>
+
+                    <div className="staff-detail-full">
+                      <span>Problem Description</span>
+                      <strong>
+                        {repair.problemDescription || "N/A"}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Received Date</span>
+                      <strong>
+                        {repair.receivedAt
+                          ? new Date(
+                              repair.receivedAt
+                            ).toLocaleDateString()
+                          : "N/A"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="staff-card-update">
+                    <label htmlFor={`status-${repair._id}`}>
+                      Update Repair Status
+                    </label>
+
+                    <div className="staff-update-controls">
+                      <select
+                        id={`status-${repair._id}`}
+                        value={
+                          statusDrafts[repair._id] ??
+                          repair.repairStatus
+                        }
+                        onChange={(e) =>
+                          setStatusDrafts((previous) => ({
+                            ...previous,
+                            [repair._id]: e.target.value,
+                          }))
+                        }
+                        disabled={updatingId === repair._id}
+                      >
+                        {repairStatuses.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+
+                      <button
+                        onClick={() => handleStatusUpdate(repair)}
+                        disabled={updatingId === repair._id}
+                      >
+                        {updatingId === repair._id
+                          ? "Updating..."
+                          : "Update"}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
     </div>
   );
 }
