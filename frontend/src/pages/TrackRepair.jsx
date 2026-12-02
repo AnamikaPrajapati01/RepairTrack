@@ -1,19 +1,45 @@
+
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import "../App.css";
 
+const API_URL = import.meta.env.VITE_API_URL;
 
+const repairStatuses = [
+  "Received",
+  "Diagnosing",
+  "Waiting for Parts",
+  "Repairing",
+  "Testing",
+  "Ready for Pickup",
+  "Completed",
+];
 
-function App() {
+function formatDate(date) {
+  if (!date) return "Not available";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Not available";
+  }
+
+  return parsedDate.toLocaleString();
+}
+
+function TrackRepair() {
   const location = useLocation();
- const [repairId, setRepairId] = useState(
-  location.state?.repairId || ""
-);
+
+  const [repairId, setRepairId] = useState(
+    location.state?.repairId || ""
+  );
+
   const [phone, setPhone] = useState("");
   const [repair, setRepair] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Track repair using Repair ID and registered phone number
   const trackRepair = async (e) => {
     e.preventDefault();
 
@@ -22,24 +48,23 @@ function App() {
     setRepair(null);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/repairs/track`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            repairId,
-            phone,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/repairs/track`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          repairId: repairId.trim(),
+          phone: phone.trim(),
+        }),
+      });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to track repair.");
+        throw new Error(
+          data.message || "Unable to track repair."
+        );
       }
 
       setRepair(data.repair);
@@ -50,30 +75,41 @@ function App() {
     }
   };
 
+  const currentStatusIndex = repair
+    ? repairStatuses.indexOf(repair.repairStatus)
+    : -1;
+
   return (
     <main className="page">
+      {/* Navigation */}
       <header className="navbar">
         <h2>RepairTrack</h2>
         <span>Customer Portal</span>
       </header>
 
+      {/* Hero Section */}
       <section className="hero">
         <p className="eyebrow">LAPTOP REPAIR TRACKING</p>
+
         <h1>Track Your Laptop Repair</h1>
+
         <p>
           Check your repair progress anytime using your Repair ID
           and registered phone number.
         </p>
       </section>
 
+      {/* Tracking Form */}
       <section className="tracking-card">
         <h2>Track Your Repair</h2>
+
         <p className="subtitle">
           Enter the details provided by your repair shop.
         </p>
 
         <form onSubmit={trackRepair}>
           <label>Repair ID</label>
+
           <input
             type="text"
             placeholder="Example: RT-20261130-ABC123"
@@ -83,6 +119,7 @@ function App() {
           />
 
           <label>Registered Phone Number</label>
+
           <input
             type="tel"
             placeholder="Enter your phone number"
@@ -98,79 +135,146 @@ function App() {
 
         {error && <div className="error">{error}</div>}
 
+        {/* Repair Result */}
         {repair && (
           <div className="result">
+            {/* Repair Header */}
             <div className="result-header">
               <div>
                 <small>REPAIR ID</small>
                 <h3>{repair.repairId}</h3>
               </div>
-              <span className="status">{repair.repairStatus}</span>
+
+              <span className="status">
+                {repair.repairStatus}
+              </span>
             </div>
 
+            {/* Repair Details */}
             <div className="details">
               <p>
-                <strong>Customer:</strong> {repair.customerName}
+                <strong>Customer:</strong>{" "}
+                {repair.customerName || "Not available"}
               </p>
+
               <p>
                 <strong>Laptop:</strong>{" "}
                 {repair.device
                   ? `${repair.device.brand} ${repair.device.model}`
                   : "Not available"}
               </p>
+
               <p>
-                <strong>Problem:</strong> {repair.problemDescription}
+                <strong>Problem:</strong>{" "}
+                {repair.problemDescription}
               </p>
+
               <p>
-                <strong>Estimated Duration:</strong>{" "}
-                {repair.estimatedDuration != null
-                  ? `${repair.estimatedDuration} hours`
-                  : "Not available"}
+                <strong>Current Status:</strong>{" "}
+                {repair.repairStatus}
               </p>
+
               <p>
                 <strong>Received:</strong>{" "}
-                {repair.receivedAt
-                  ? new Date(repair.receivedAt).toLocaleDateString()
-                  : "Not available"}
+                {formatDate(repair.receivedAt)}
               </p>
+
               {repair.completedAt && (
                 <p>
                   <strong>Completed:</strong>{" "}
-                  {new Date(repair.completedAt).toLocaleDateString()}
+                  {formatDate(repair.completedAt)}
                 </p>
               )}
             </div>
 
-            <h3 className="history-title">Repair Progress</h3>
+            <hr />
 
-            {repair.history?.length > 0 ? (
-              <div className="timeline">
-                {repair.history.map((item, index) => (
-                  <div className="timeline-item" key={index}>
-                    <div className="timeline-dot" />
-                    <div>
-                      <strong>{item.newStatus}</strong>
-                      <p>
-                        {new Date(item.createdAt).toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="empty-history">
-                No status updates have been recorded yet.
+            {/* Visual Repair Progress */}
+            <section className="tracking-progress-section">
+              <h3>Repair Progress</h3>
+
+              <p className="tracking-progress-description">
+                Follow the progress of your laptop repair.
               </p>
-            )}
+
+              <div className="tracking-progress">
+                {repairStatuses.map((status, index) => {
+                  const completed =
+                    currentStatusIndex > index;
+
+                  const current =
+                    currentStatusIndex === index;
+
+                  return (
+                    <div
+                      key={status}
+                      className={`tracking-progress-step ${
+                        completed ? "completed" : ""
+                      } ${current ? "current" : ""}`}
+                    >
+                      <span className="tracking-progress-dot">
+                        {completed ? "✓" : index + 1}
+                      </span>
+
+                      <span className="tracking-progress-label">
+                        {status}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <hr />
+
+            {/* Repair History */}
+            <section className="tracking-history-section">
+              <h3 className="history-title">
+                Repair Status History
+              </h3>
+
+              {repair.history?.length > 0 ? (
+                <div className="timeline">
+                  {repair.history.map((item, index) => (
+                    <div
+                      className="timeline-item"
+                      key={item._id || index}
+                    >
+                      <div className="timeline-dot" />
+
+                      <div>
+                        <strong>
+                          {item.previousStatus
+                            ? `${item.previousStatus} → ${item.newStatus}`
+                            : item.newStatus}
+                        </strong>
+
+                        <p>
+                          {formatDate(item.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="empty-history">
+                  No status updates have been recorded yet.
+                </p>
+              )}
+            </section>
           </div>
         )}
       </section>
 
+      {/* Footer */}
       <footer>
-        <p>© {new Date().getFullYear()} RepairTrack. All rights reserved.</p>
+        <p>
+          © {new Date().getFullYear()} RepairTrack.
+          All rights reserved.
+        </p>
       </footer>
     </main>
   );
 }
 
-export default App;
+export default TrackRepair;
