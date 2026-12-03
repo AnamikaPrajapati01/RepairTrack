@@ -167,6 +167,7 @@ const createRepair = async (req, res) => {
       repairStatus: "Received",
       receivedAt: new Date(),
     });
+
     await sendRepairReceivedNotification(repair);
 
     const populatedRepair = await Repair.findById(repair._id)
@@ -201,6 +202,11 @@ const getRepairs = async (req, res) => {
   try {
     const { status, customerId } = req.query;
     const filter = {};
+
+    // Technicians can only see repairs assigned to them
+    if (req.user.role === "technician") {
+      filter.technician = req.user.id;
+    }
 
     if (status) {
       filter.repairStatus = status;
@@ -298,12 +304,11 @@ const createStatusNotification = async (repair, status) => {
       errorMessage,
     });
   } catch (error) {
-    // Do not fail the repair status update if notification processing fails.
     console.error("Notification processing failed:", error.message);
   }
 };
 
-
+// Update repair status
 const updateRepairStatus = async (req, res) => {
   try {
     const { status, note } = req.body;
@@ -592,8 +597,8 @@ const trackRepair = async (req, res) => {
 module.exports = {
   createRepair,
   getRepairs,
-    updateRepairStatus,
-    getRepairHistory,
-    getMyRepairs,
-    trackRepair,
+  updateRepairStatus,
+  getRepairHistory,
+  getMyRepairs,
+  trackRepair,
 };

@@ -1,6 +1,7 @@
 
 const Device = require("../models/Device");
 const Customer = require("../models/Customer");
+const Repair = require("../models/Repair");
 const mongoose = require("mongoose");
 
 // Register a laptop
@@ -65,12 +66,25 @@ const createDevice = async (req, res) => {
   }
 };
 
-// Get all laptops, optionally filtered by customer
+// Get laptops, optionally filtered by customer
 const getDevices = async (req, res) => {
   try {
     const { customerId } = req.query;
 
     const filter = {};
+
+    // Technicians can only see devices linked to their assigned repairs
+    if (req.user.role === "technician") {
+      const assignedRepairs = await Repair.find({
+        technician: req.user.id,
+      }).select("device");
+
+      const assignedDeviceIds = assignedRepairs.map(
+        (repair) => repair.device
+      );
+
+      filter._id = { $in: assignedDeviceIds };
+    }
 
     if (customerId) {
       if (!mongoose.Types.ObjectId.isValid(customerId)) {
