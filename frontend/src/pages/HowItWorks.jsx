@@ -12,7 +12,7 @@ const steps = [
   {
     number: "02",
     title: "Customer tracks progress",
-    body: "Anyone with the Repair ID and registered phone number can look up the ticket publicly, or follow it from the customer dashboard after signing in.",
+    body: "After signing in, customers look up the ticket with their Repair ID and registered phone number, or follow it from the customer dashboard.",
   },
   {
     number: "03",

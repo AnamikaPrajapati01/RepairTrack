@@ -18,7 +18,7 @@ import "./Home.css";
 const features = [
   {
     title: "Repair ID Tracking",
-    body: "Look up any ticket with a Repair ID and the registered phone number—no account required for a quick status check.",
+    body: "After signing in, look up any ticket with a Repair ID and the registered phone number.",
     icon: ScanSearch,
     tone: "a",
   },
@@ -66,14 +66,14 @@ const howSteps = [
   {
     num: "03",
     title: "Customer follows the journey",
-    body: "Customers check live status anytime with their Repair ID and registered phone number.",
+    body: "After signing in, customers check live status with their Repair ID and registered phone number.",
   },
 ];
 
 const faqs = [
   {
     q: "How can I track my laptop repair?",
-    a: "Open Track Repair, enter the Repair ID from your shop receipt, and add the phone number registered with that ticket.",
+    a: "Sign in to your customer account, open Track Repair, enter the Repair ID from your shop receipt, and add the phone number registered with that ticket.",
   },
   {
     q: "What information do I need to track my repair?",
@@ -81,7 +81,7 @@ const faqs = [
   },
   {
     q: "How will I receive repair updates?",
-    a: "You can check live status anytime on the Track Repair page. When enabled by the shop, important stage changes can also send an email notification.",
+    a: "After logging in, you can check live status on the Track Repair page. When enabled by the shop, important stage changes can also send an email notification.",
   },
   {
     q: "How do I know when my laptop is ready?",

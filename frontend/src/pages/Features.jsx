@@ -6,7 +6,7 @@ import "./MarketingPage.css";
 const features = [
   {
     title: "Track with Repair ID",
-    body: "Customers look up progress anytime with their Repair ID and registered phone number—no phone tag with the front desk.",
+    body: "Signed-in customers look up progress with their Repair ID and registered phone number—no phone tag with the front desk.",
   },
   {
     title: "Seven clear stages",

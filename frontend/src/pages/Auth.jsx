@@ -1,11 +1,13 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Auth.css";
 
 function Auth({ mode }) {
   const isRegister = mode === "register";
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from;
 
   const [form, setForm] = useState({
     name: "",
@@ -92,7 +94,12 @@ function Auth({ mode }) {
         if (role === "admin" || role === "technician") {
           navigate("/staff-dashboard");
         } else if (role === "customer") {
-          navigate("/dashboard");
+          navigate(redirectTo || "/dashboard", {
+            state: {
+              repairId: location.state?.repairId,
+              phone: location.state?.phone,
+            },
+          });
         } else {
           throw new Error("Invalid user role.");
         }

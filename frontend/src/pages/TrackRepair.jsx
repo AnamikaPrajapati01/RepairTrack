@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import "./TrackRepair.css";
@@ -30,6 +30,7 @@ function formatDate(date) {
 
 function TrackRepair() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [repairId, setRepairId] = useState(
     location.state?.repairId || ""
@@ -44,6 +45,19 @@ function TrackRepair() {
   const trackRepair = async (e) => {
     e.preventDefault();
 
+    const token = sessionStorage.getItem("repairTrackToken");
+
+    if (!token) {
+      navigate("/login", {
+        state: {
+          from: "/track",
+          repairId: repairId.trim(),
+          phone: phone.trim(),
+        },
+      });
+      return;
+    }
+
     setLoading(true);
     setError("");
     setRepair(null);
@@ -53,6 +67,7 @@ function TrackRepair() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           repairId: repairId.trim(),
@@ -61,6 +76,18 @@ function TrackRepair() {
       });
 
       const data = await response.json();
+
+      if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem("repairTrackToken");
+        navigate("/login", {
+          state: {
+            from: "/track",
+            repairId: repairId.trim(),
+            phone: phone.trim(),
+          },
+        });
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(
