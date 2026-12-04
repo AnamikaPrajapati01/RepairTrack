@@ -1,222 +1,109 @@
-
 import { Link } from "react-router-dom";
+import SiteHeader from "../components/SiteHeader";
+import SiteFooter from "../components/SiteFooter";
 import "./Home.css";
+
+const stages = [
+  { label: "Received", state: "done" },
+  { label: "Diagnosing", state: "done" },
+  { label: "Parts", state: "done" },
+  { label: "Repairing", state: "current" },
+  { label: "Testing", state: "upcoming" },
+  { label: "Ready", state: "upcoming" },
+  { label: "Done", state: "upcoming" },
+];
 
 function Home() {
   return (
     <main className="home-page">
-      <header className="home-navbar">
-        <Link to="/" className="home-brand">
-          <span className="home-brand-icon">R</span>
-          RepairTrack
+      <SiteHeader />
+
+      <section className="home-hero" aria-labelledby="home-hero-brand">
+        <div className="home-hero-atmosphere" aria-hidden="true" />
+
+        <div className="home-hero-shell">
+          <div className="home-hero-copy">
+            <p id="home-hero-brand" className="home-hero-brand">
+              <span>Repair</span>Track
+            </p>
+
+            <h1>Know where your laptop stands—before you call the shop.</h1>
+
+            <p className="home-hero-lead">
+              Live repair status from intake to pickup, with email alerts when
+              anything changes.
+            </p>
+
+            <div className="home-hero-actions">
+              <Link to="/track" className="home-btn home-btn-primary">
+                Track a repair
+              </Link>
+              <Link to="/register" className="home-btn home-btn-secondary">
+                Open customer portal
+              </Link>
+            </div>
+          </div>
+
+          <div className="home-hero-visual" aria-hidden="true">
+            <div className="home-laptop">
+              <div className="home-laptop-bezel">
+                <div className="home-laptop-screen">
+                  <div className="home-screen-top">
+                    <span className="home-screen-id">RT-2026-4821</span>
+                    <span className="home-screen-live">Live</span>
+                  </div>
+
+                  <p className="home-screen-device">Dell XPS 13 · Battery / board</p>
+
+                  <div className="home-screen-status">
+                    <strong>Repairing</strong>
+                    <span>Stage 4 of 7</span>
+                  </div>
+
+                  <div className="home-screen-bar" role="presentation">
+                    <span />
+                  </div>
+
+                  <ol className="home-screen-stages">
+                    {stages.map((stage) => (
+                      <li key={stage.label} className={stage.state}>
+                        <i />
+                        <span>{stage.label}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+              <div className="home-laptop-base" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-teasers">
+        <Link to="/features" className="home-teaser">
+          <span>Features</span>
+          <strong>What RepairTrack does for shops and customers</strong>
+          <em>Explore features →</em>
         </Link>
-
-        <nav className="home-nav-links">
-          <Link to="/">Home</Link>
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How It Works</a>
-        </nav>
-
-        <div className="home-nav-actions">
-          <Link to="/login" className="home-login-link">
-            Login
-          </Link>
-          <Link to="/register" className="home-register-link">
-            Get Started
-          </Link>
-        </div>
-      </header>
-
-      <section className="home-hero">
-        <div className="home-hero-content">
-          <span className="home-hero-label">
-            SMART LAPTOP REPAIR TRACKING
-          </span>
-
-          <h1>
-            Your Laptop Repair,
-            <span> Tracked Every Step.</span>
-          </h1>
-
-          <p>
-            Stay informed about your laptop repair without repeatedly
-            calling or visiting the repair shop. Track progress,
-            view status updates, and receive email notifications.
-          </p>
-
-          <div className="home-hero-actions">
-            <Link to="/track" className="home-primary-button">
-              Track Your Repair →
-            </Link>
-
-            <Link to="/register" className="home-secondary-button">
-              Create an Account
-            </Link>
-          </div>
-
-          <div className="home-hero-note">
-            <span>✓</span>
-            Easy tracking · Real-time status updates · Email notifications
-          </div>
-        </div>
-
-        <div className="home-hero-visual">
-          <div className="home-preview-card">
-            <div className="home-preview-header">
-              <div>
-                <small>REPAIR OVERVIEW</small>
-                <h3>Repair Status</h3>
-              </div>
-              <span className="home-preview-icon">⌘</span>
-            </div>
-
-            <div className="home-preview-status">
-              <span className="home-preview-dot"></span>
-              Repair in Progress
-            </div>
-
-            <div className="home-preview-device">
-              <div className="home-laptop-icon">▱</div>
-              <div>
-                <strong>Laptop Repair</strong>
-                <small>Device service tracking</small>
-              </div>
-            </div>
-
-            <div className="home-preview-progress">
-              <div className="home-preview-progress-heading">
-                <strong>Repair Progress</strong>
-                <span>4 of 7 stages</span>
-              </div>
-              <div className="home-preview-progress-bar">
-                <span></span>
-              </div>
-            </div>
-
-            <div className="home-preview-steps">
-              <div className="done">✓ <span>Received</span></div>
-              <div className="done">✓ <span>Diagnosing</span></div>
-              <div className="done">✓ <span>Parts checked</span></div>
-              <div className="active">● <span>Repairing</span></div>
-            </div>
-          </div>
-
-          <div className="home-floating-card">
-            <span>✓</span>
-            <div>
-              <strong>Stay Updated</strong>
-              <small>Get email notifications</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="home-features" id="features">
-        <div className="home-section-heading">
-          <span>OUR FEATURES</span>
-          <h2>Repair Tracking Made Simple</h2>
-          <p>
-            Everything you need to stay informed throughout your
-            laptop repair journey.
-          </p>
-        </div>
-
-        <div className="home-feature-grid">
-          <article className="home-feature-card">
-            <div className="home-feature-icon">⌕</div>
-            <h3>Easy Repair Tracking</h3>
-            <p>
-              Check your repair progress using your unique Repair ID
-              and registered phone number.
-            </p>
-          </article>
-
-          <article className="home-feature-card">
-            <div className="home-feature-icon">◷</div>
-            <h3>Status Updates</h3>
-            <p>
-              Follow each stage of your laptop repair, from receiving
-              the device to completion.
-            </p>
-          </article>
-
-          <article className="home-feature-card">
-            <div className="home-feature-icon">✉</div>
-            <h3>Email Notifications</h3>
-            <p>
-              Receive email updates when the repair team changes
-              your repair status.
-            </p>
-          </article>
-
-          <article className="home-feature-card">
-            <div className="home-feature-icon">▤</div>
-            <h3>Repair History</h3>
-            <p>
-              Review previous repair status updates from your
-              customer dashboard.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section className="home-how" id="how-it-works">
-        <div className="home-section-heading">
-          <span>HOW IT WORKS</span>
-          <h2>Three Simple Steps</h2>
-          <p>Stay connected with your laptop repair from start to finish.</p>
-        </div>
-
-        <div className="home-how-grid">
-          <article>
-            <span>01</span>
-            <h3>Register Your Repair</h3>
-            <p>
-              The repair shop registers your laptop and creates
-              a unique Repair ID.
-            </p>
-          </article>
-
-          <article>
-            <span>02</span>
-            <h3>Track Progress</h3>
-            <p>
-              Use your Repair ID and phone number or sign in to
-              your customer account.
-            </p>
-          </article>
-
-          <article>
-            <span>03</span>
-            <h3>Get Notified</h3>
-            <p>
-              Receive email notifications as your repair moves
-              through its different stages.
-            </p>
-          </article>
-        </div>
+        <Link to="/how-it-works" className="home-teaser">
+          <span>How it works</span>
+          <strong>From drop-off to done in clear stages</strong>
+          <em>See the flow →</em>
+        </Link>
       </section>
 
       <section className="home-cta">
-        <h2>Keep Track of Your Laptop Repair</h2>
-        <p>
-          Access your repair information and stay updated with RepairTrack.
-        </p>
-        <Link to="/track">Track Your Repair →</Link>
+        <div className="home-cta-inner">
+          <h2>Your laptop is in the shop. Your status shouldn’t be a mystery.</h2>
+          <p>Enter a Repair ID and see the latest stage in seconds.</p>
+          <Link to="/track" className="home-btn home-btn-primary">
+            Track a repair
+          </Link>
+        </div>
       </section>
 
-      <footer className="home-footer">
-        <Link to="/" className="home-brand">
-          <span className="home-brand-icon">R</span>
-          RepairTrack
-        </Link>
-
-        <p>
-          Simplifying laptop repair tracking and customer communication.
-        </p>
-
-        <span>© {new Date().getFullYear()} RepairTrack. All rights reserved.</span>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

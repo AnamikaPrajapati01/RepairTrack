@@ -1,0 +1,90 @@
+.site-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px 28px;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #101828;
+  font-family: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.site-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.45rem;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.site-nav-links,
+.site-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.site-nav-links a,
+.site-login-link {
+  color: #4b5568;
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.site-nav-links a:hover,
+.site-login-link:hover,
+.site-nav-links a.active {
+  color: #1d4ed8;
+}
+
+.site-register-link {
+  padding: 0.65rem 1rem;
+  border-radius: 0.45rem;
+  background: #101828;
+  color: #fff;
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.site-register-link:hover {
+  background: #1f2937;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 720px) {
+  .site-header {
+    flex-wrap: wrap;
+    padding: 18px 20px;
+    gap: 14px;
+  }
+
+  .site-nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 1.1rem;
+  }
+}

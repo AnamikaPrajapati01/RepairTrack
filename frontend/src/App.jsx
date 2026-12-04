@@ -1,7 +1,9 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import "./App.css";
 import Home from "./pages/Home";
+import Features from "./pages/Features";
+import HowItWorks from "./pages/HowItWorks";
 import TrackRepair from "./pages/TrackRepair";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -12,6 +14,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/features" element={<Features />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/track" element={<TrackRepair />} />
 
         <Route path="/login" element={<Auth mode="login" />} />

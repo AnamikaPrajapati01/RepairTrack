@@ -1,7 +1,6 @@
 
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
-import "../App.css";
+import { Link, useLocation } from "react-router-dom";
 import "./TrackRepair.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -84,8 +83,13 @@ function TrackRepair() {
     <main className="page">
       {/* Navigation */}
       <header className="navbar">
-        <h2>RepairTrack</h2>
-        <span>Customer Portal</span>
+        <Link to="/" className="navbar-brand">
+          RepairTrack
+        </Link>
+        <div className="navbar-actions">
+          <span>Customer Portal</span>
+          <Link to="/login">Login</Link>
+        </div>
       </header>
 
       {/* Hero Section */}

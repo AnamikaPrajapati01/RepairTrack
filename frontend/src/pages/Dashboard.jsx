@@ -194,7 +194,7 @@ function Dashboard() {
             </p>
           </div>
 
-          <Link to="/" className="track-new-button">
+          <Link to="/track" className="track-new-button">
             + Track a Repair
           </Link>
         </div>
@@ -275,7 +275,7 @@ function Dashboard() {
                     You do not have any registered laptop repairs yet.
                     Your repair records will appear here.
                   </p>
-                  <Link to="/">Track a Repair</Link>
+                  <Link to="/track">Track a Repair</Link>
                 </div>
               ) : (
                 <div className="repair-list">
@@ -423,7 +423,7 @@ function Dashboard() {
                           </span>
 
                           <Link
-                            to="/"
+                            to="/track"
                             state={{ repairId: repair.repairId }}
                             className="repair-view-link"
                           >
