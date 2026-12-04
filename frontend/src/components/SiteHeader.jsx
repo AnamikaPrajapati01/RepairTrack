@@ -6,10 +6,7 @@ function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link to="/" className="site-brand">
-          <span className="site-brand-mark" aria-hidden="true">
-            R
-          </span>
-          RepairTrack
+          RepairTrack<span>.</span>
         </Link>
 
         <nav className="site-nav-links" aria-label="Primary">
@@ -23,7 +20,7 @@ function SiteHeader() {
             Log in
           </Link>
           <Link to="/register" className="site-register-link">
-            Create account
+            Get started
           </Link>
         </div>
       </div>

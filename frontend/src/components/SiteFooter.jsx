@@ -8,10 +8,7 @@ function SiteFooter() {
       <div className="site-footer-top">
         <div className="site-footer-brand">
           <Link to="/" className="site-brand">
-            <span className="site-brand-mark" aria-hidden="true">
-              R
-            </span>
-            RepairTrack
+            RepairTrack<span>.</span>
           </Link>
           <p>
             Laptop repair tracking for shops and the people waiting on them.

@@ -34,7 +34,7 @@ function TrackRepair() {
     location.state?.repairId || ""
   );
 
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(location.state?.phone || "");
   const [repair, setRepair] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
