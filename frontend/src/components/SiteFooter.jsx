@@ -8,24 +8,24 @@ function SiteFooter() {
       <div className="site-footer-top">
         <div className="site-footer-brand">
           <Link to="/" className="site-brand">
-            RepairTrack<span>.</span>
+            RepairTrack
           </Link>
           <p>
-            Laptop repair tracking for shops and the people waiting on them.
+            Laptop repair tracking for shops and the customers waiting on them.
           </p>
         </div>
 
         <nav className="site-footer-columns" aria-label="Footer">
           <div>
-            <h3>Product</h3>
+            <h3>Explore</h3>
             <Link to="/features">Features</Link>
-            <Link to="/how-it-works">How it works</Link>
-            <Link to="/track">Track a repair</Link>
+            <Link to="/how-it-works">How It Works</Link>
+            <Link to="/track">Track Repair</Link>
           </div>
           <div>
             <h3>Account</h3>
-            <Link to="/login">Log in</Link>
-            <Link to="/register">Create account</Link>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Get Started</Link>
             <Link to="/dashboard">Customer dashboard</Link>
           </div>
         </nav>

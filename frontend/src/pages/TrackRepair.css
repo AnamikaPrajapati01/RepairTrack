@@ -1,10 +1,14 @@
 /* Track page uses shared classes from App.css.
-   Keep this file for page-specific overrides. */
+   Soft Creative overrides for this page. */
 
-.page .hero h1 {
-  letter-spacing: -1px;
+.track-page .hero h1 {
+  letter-spacing: -0.03em;
 }
 
-.page .tracking-card {
-  border: 1px solid #e5eaf1;
+.track-page .tracking-card {
+  border: 1px solid var(--line);
+}
+
+.track-page .site-footer {
+  margin-top: 1rem;
 }

@@ -1,23 +1,20 @@
 .site-footer {
-  width: min(1120px, calc(100% - 56px));
+  width: min(1120px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 3rem 0 2.25rem;
-  border-top: 1px solid #e8eef6;
-  color: #64748b;
-  background: #fff;
-  font-family: "DM Sans", "Segoe UI", sans-serif;
+  padding: 3.25rem 0 2rem;
+  color: var(--muted);
+  background: transparent;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-sans);
   font-size: 0.9rem;
-}
-
-.site-footer .site-brand {
-  font-size: 1.2rem;
 }
 
 .site-footer-top {
   display: flex;
   justify-content: space-between;
   gap: 2.5rem;
-  padding-bottom: 1.85rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .site-footer-brand {
@@ -36,43 +33,40 @@
 
 .site-footer-columns div {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.5rem;
   align-content: start;
   min-width: 8rem;
 }
 
 .site-footer-columns h3 {
   margin: 0 0 0.25rem;
-  color: #0b1220;
-  font-family: "Bricolage Grotesque", "Segoe UI", sans-serif;
-  font-size: 0.95rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  color: var(--plum);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .site-footer-columns a {
-  color: #64748b;
+  color: var(--muted);
   font-weight: 500;
   text-decoration: none;
 }
 
 .site-footer-columns a:hover {
-  color: #2563eb;
+  color: var(--purple);
 }
 
 .site-footer-bottom {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding-top: 1.15rem;
-  border-top: 1px solid #e8eef6;
-  color: #94a3b8;
+  padding-top: 1.1rem;
   font-size: 0.84rem;
 }
 
 @media (max-width: 720px) {
   .site-footer {
-    width: min(1120px, calc(100% - 40px));
+    width: min(1120px, calc(100% - 32px));
   }
 
   .site-footer-top {

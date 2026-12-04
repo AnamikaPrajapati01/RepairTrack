@@ -1,6 +1,7 @@
-
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import SiteHeader from "../components/SiteHeader";
+import SiteFooter from "../components/SiteFooter";
 import "./TrackRepair.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -80,21 +81,11 @@ function TrackRepair() {
     : -1;
 
   return (
-    <main className="page">
-      {/* Navigation */}
-      <header className="navbar">
-        <Link to="/" className="navbar-brand">
-          RepairTrack
-        </Link>
-        <div className="navbar-actions">
-          <span>Customer Portal</span>
-          <Link to="/login">Login</Link>
-        </div>
-      </header>
+    <main className="page track-page">
+      <SiteHeader />
 
-      {/* Hero Section */}
       <section className="hero">
-        <p className="eyebrow">LAPTOP REPAIR TRACKING</p>
+        <p className="eyebrow">Laptop repair tracking</p>
 
         <h1>Track Your Laptop Repair</h1>
 
@@ -271,13 +262,7 @@ function TrackRepair() {
         )}
       </section>
 
-      {/* Footer */}
-      <footer>
-        <p>
-          © {new Date().getFullYear()} RepairTrack.
-          All rights reserved.
-        </p>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

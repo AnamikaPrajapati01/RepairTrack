@@ -1,4 +1,4 @@
-﻿
+
 /* Staff Dashboard */
 /* ========================================
    STAFF DASHBOARD
@@ -6,8 +6,9 @@
 
 .staff-dashboard {
   min-height: 100vh;
-  background: #f4f7fb;
-  color: #172033;
+  background: #f8f5fc;
+  color: #30243d;
+  font-family: var(--font-sans);
 }
 
 .staff-header {
@@ -17,7 +18,7 @@
   gap: 20px;
   padding: 18px 6%;
   background: #ffffff;
-  border-bottom: 1px solid #e5eaf1;
+  border-bottom: 1px solid #e4dceb;
 }
 
 .staff-brand {
@@ -32,22 +33,22 @@
   align-items: center;
   width: 43px;
   height: 43px;
-  background: #2563eb;
+  background: #7956a8;
   color: white;
-  border-radius: 11px;
+  border-radius: 0.85rem;
   font-size: 23px;
   font-weight: bold;
 }
 
 .staff-brand h1 {
-  color: #2563eb;
+  color: #7956a8;
   font-size: 21px;
 }
 
 .staff-brand span {
   display: block;
   margin-top: 3px;
-  color: #64748b;
+  color: #6d6478;
   font-size: 12px;
 }
 
@@ -70,8 +71,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #eee7f7;
+  color: #684796;
   font-weight: bold;
 }
 
@@ -86,17 +87,17 @@
 
 .staff-user-info span {
   margin-top: 3px;
-  color: #64748b;
+  color: #6d6478;
   font-size: 12px;
   text-transform: capitalize;
 }
 
 .staff-logout-button {
   padding: 10px 17px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e4dceb;
   border-radius: 7px;
   background: white;
-  color: #334155;
+  color: #30243d;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s;
@@ -121,7 +122,7 @@
 }
 
 .staff-eyebrow {
-  color: #2563eb;
+  color: #7956a8;
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 2px;
@@ -134,7 +135,7 @@
 }
 
 .staff-welcome > div > p:last-child {
-  color: #64748b;
+  color: #6d6478;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -154,7 +155,7 @@
   gap: 15px;
   padding: 23px;
   background: white;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e4dceb;
   border-radius: 12px;
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
 }
@@ -168,20 +169,20 @@
   flex-shrink: 0;
   border-radius: 10px;
   background: #eff6ff;
-  color: #2563eb;
+  color: #7956a8;
   font-size: 23px;
   font-weight: bold;
 }
 
 .staff-stat-card p {
-  color: #64748b;
+  color: #6d6478;
   font-size: 13px;
   margin-bottom: 7px;
 }
 
 .staff-stat-card h3 {
   font-size: 27px;
-  color: #172033;
+  color: #30243d;
 }
 
 /* Repair records section */
@@ -189,7 +190,7 @@
 .staff-repairs-section {
   background: #ffffff;
   padding: 25px;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e4dceb;
   border-radius: 13px;
   box-shadow: 0 3px 15px rgba(15, 23, 42, 0.03);
 }
@@ -208,14 +209,14 @@
 }
 
 .staff-section-heading p {
-  color: #64748b;
+  color: #6d6478;
   font-size: 13px;
 }
 
 .staff-record-count {
   padding: 7px 12px;
   background: #eff6ff;
-  color: #1d4ed8;
+  color: #684796;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
@@ -229,18 +230,18 @@
   gap: 10px;
   padding: 0 14px;
   margin-bottom: 24px;
-  border: 1px solid #dbe2ea;
+  border: 1px solid #ddd3ea;
   border-radius: 8px;
   background: #ffffff;
 }
 
 .staff-search:focus-within {
-  border-color: #2563eb;
+  border-color: #7956a8;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
 }
 
 .staff-search > span {
-  color: #64748b;
+  color: #6d6478;
   font-size: 23px;
 }
 
@@ -251,14 +252,14 @@
   border: none;
   outline: none;
   background: transparent;
-  color: #172033;
+  color: #30243d;
   font-size: 13px;
 }
 
 .staff-search button {
   border: none;
   background: transparent;
-  color: #64748b;
+  color: #6d6478;
   font-size: 22px;
   cursor: pointer;
 }
@@ -274,7 +275,7 @@
 .staff-repair-card {
   min-width: 0;
   padding: 22px;
-  border: 1px solid #e5eaf1;
+  border: 1px solid #e4dceb;
   border-radius: 11px;
   background: #ffffff;
   transition: box-shadow 0.2s, transform 0.2s;
@@ -296,7 +297,7 @@
 }
 
 .staff-card-label {
-  color: #94a3b8;
+  color: #a598b4;
   font-size: 10px;
   font-weight: bold;
   letter-spacing: 1px;
@@ -319,7 +320,7 @@
 /* Status colors */
 
 .staff-status-badge.received {
-  background: #f1f5f9;
+  background: #eee7f7;
   color: #475569;
 }
 
@@ -334,8 +335,8 @@
 }
 
 .staff-status-badge.repairing {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #eee7f7;
+  color: #684796;
 }
 
 .staff-status-badge.testing {
@@ -354,7 +355,7 @@
 }
 
 .staff-status-badge.default {
-  background: #f1f5f9;
+  background: #eee7f7;
   color: #475569;
 }
 
@@ -373,14 +374,14 @@
 
 .staff-card-details span {
   display: block;
-  color: #94a3b8;
+  color: #a598b4;
   font-size: 11px;
   margin-bottom: 6px;
 }
 
 .staff-card-details strong {
   display: block;
-  color: #334155;
+  color: #30243d;
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -400,7 +401,7 @@
 .staff-card-update label {
   display: block;
   margin-bottom: 10px;
-  color: #334155;
+  color: #30243d;
   font-size: 12px;
   font-weight: 600;
 }
@@ -414,23 +415,23 @@
   flex: 1;
   min-width: 0;
   padding: 11px;
-  border: 1px solid #dbe2ea;
+  border: 1px solid #ddd3ea;
   border-radius: 7px;
   background: white;
-  color: #334155;
+  color: #30243d;
   font-size: 12px;
   outline: none;
 }
 
 .staff-update-controls select:focus {
-  border-color: #2563eb;
+  border-color: #7956a8;
 }
 
 .staff-update-controls button {
   padding: 11px 16px;
   border: none;
   border-radius: 7px;
-  background: #2563eb;
+  background: #7956a8;
   color: white;
   font-size: 12px;
   font-weight: 600;
@@ -439,7 +440,7 @@
 }
 
 .staff-update-controls button:hover {
-  background: #1d4ed8;
+  background: #684796;
 }
 
 .staff-update-controls button:disabled {
@@ -476,7 +477,7 @@
 
 .staff-empty-icon {
   margin-bottom: 12px;
-  color: #94a3b8;
+  color: #a598b4;
   font-size: 35px;
 }
 
@@ -486,7 +487,7 @@
 }
 
 .staff-empty-state p {
-  color: #64748b;
+  color: #6d6478;
   font-size: 13px;
 }
 
