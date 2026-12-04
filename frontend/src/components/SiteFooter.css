@@ -1,45 +1,85 @@
 .site-footer {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: start;
-  width: min(1180px, calc(100% - 56px));
+  width: min(1160px, calc(100% - 56px));
   margin: 0 auto;
-  padding: 2rem 0 2.75rem;
-  border-top: 1px solid #d7e0ec;
-  color: #4b5568;
+  padding: 2.75rem 0 2rem;
+  border-top: 1px solid #d8e0ea;
+  color: #475569;
   font-family: "DM Sans", "Segoe UI", sans-serif;
   font-size: 0.9rem;
 }
 
-.site-footer .site-brand {
-  margin-bottom: 0.15rem;
-}
-
-.site-footer p {
-  margin: 0;
-  max-width: 28rem;
-  line-height: 1.6;
-}
-
-.site-footer-links {
+.site-footer-top {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.25rem;
-  margin: 0.35rem 0 0.2rem;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding-bottom: 1.75rem;
 }
 
-.site-footer-links a {
-  color: #1d4ed8;
+.site-footer-brand {
+  max-width: 22rem;
+}
+
+.site-footer-brand p {
+  margin: 0.85rem 0 0;
+  line-height: 1.65;
+}
+
+.site-footer-columns {
+  display: flex;
+  gap: 3rem;
+}
+
+.site-footer-columns div {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  min-width: 8rem;
+}
+
+.site-footer-columns h3 {
+  margin: 0 0 0.25rem;
+  color: #0f172a;
+  font-family: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.site-footer-columns a {
+  color: #475569;
   font-weight: 600;
   text-decoration: none;
 }
 
-.site-footer-links a:hover {
-  text-decoration: underline;
+.site-footer-columns a:hover {
+  color: #1d4ed8;
+}
+
+.site-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 0.84rem;
 }
 
 @media (max-width: 720px) {
   .site-footer {
-    width: min(1180px, calc(100% - 40px));
+    width: min(1160px, calc(100% - 40px));
+  }
+
+  .site-footer-top {
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .site-footer-columns {
+    gap: 2rem;
+  }
+
+  .site-footer-bottom {
+    flex-direction: column;
   }
 }
