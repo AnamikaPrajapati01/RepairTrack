@@ -1,8 +1,10 @@
 
+const crypto = require("crypto");
 const User = require("../models/User");
 const Customer = require("../models/Customer");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const sendEmail = require("../services/emailService");
 
 // Register a new customer
 const registerUser = async (req, res) => {
@@ -198,5 +200,127 @@ const getMe = async (req, res) => {
   }
 };
 
+// Request a password reset OTP by email
+const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
 
-module.exports = {registerUser,loginUser,  getMe};
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required.",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    const genericResponse = {
+      success: true,
+      message:
+        "If an account exists for that email, a one-time password has been sent.",
+    };
+
+    if (!user || !user.isActive) {
+      return res.status(200).json(genericResponse);
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000));
+    const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
+
+    user.resetPasswordToken = hashedOtp;
+    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
+    await user.save();
+
+    await sendEmail({
+      to: user.email,
+      subject: "Your RepairTrack password reset OTP",
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #30243d;">
+          <h2>Password reset OTP</h2>
+          <p>Hi ${user.name},</p>
+          <p>Use this one-time password to reset your RepairTrack account password:</p>
+          <p style="font-size: 28px; font-weight: 700; letter-spacing: 4px; color: #7956a8;">
+            ${otp}
+          </p>
+          <p>This OTP expires in 10 minutes.</p>
+          <p>If you did not request a reset, you can ignore this email.</p>
+        </div>
+      `,
+    });
+
+    return res.status(200).json(genericResponse);
+  } catch (error) {
+    console.error("Forgot password error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while sending the password reset OTP.",
+    });
+  }
+};
+
+// Reset password using email + OTP
+const resetPassword = async (req, res) => {
+  try {
+    const { email, otp, password } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and OTP are required.",
+      });
+    }
+
+    if (!password || password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long.",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const hashedOtp = crypto
+      .createHash("sha256")
+      .update(String(otp).trim())
+      .digest("hex");
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+      resetPasswordToken: hashedOtp,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired OTP. Please request a new one.",
+      });
+    }
+
+    user.password = await bcrypt.hash(password, 10);
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Password updated successfully. You can now log in.",
+    });
+  } catch (error) {
+    console.error("Reset password error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while resetting the password.",
+    });
+  }
+};
+
+module.exports = {
+  registerUser,
+  loginUser,
+  getMe,
+  forgotPassword,
+  resetPassword,
+};

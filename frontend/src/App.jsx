@@ -6,6 +6,8 @@ import Features from "./pages/Features";
 import HowItWorks from "./pages/HowItWorks";
 import TrackRepair from "./pages/TrackRepair";
 import Auth from "./pages/Auth";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
 import StaffDashboard from "./pages/StaffDashboard";
 
@@ -20,6 +22,8 @@ function App() {
 
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/register" element={<Auth mode="register" />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/staff-dashboard" element={<StaffDashboard />} />

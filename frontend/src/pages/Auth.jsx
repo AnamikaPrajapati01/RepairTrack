@@ -174,6 +174,12 @@ function Auth({ mode }) {
             minLength={8}
           />
 
+          {!isRegister && (
+            <Link to="/forgot-password" className="auth-forgot">
+              Forgot password?
+            </Link>
+          )}
+
           {error && <div className="error">{error}</div>}
 
           <button type="submit" disabled={loading}>

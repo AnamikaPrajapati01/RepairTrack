@@ -1,22 +1,26 @@
 const nodemailer = require("nodemailer");
 
+const emailUser = (process.env.EMAIL_USER || "").trim();
+const emailPass = (process.env.EMAIL_PASS || "").trim();
+const emailFrom = (process.env.EMAIL_FROM || emailUser).trim();
+
 const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
+  host: (process.env.EMAIL_HOST || "").trim(),
   port: Number(process.env.EMAIL_PORT),
   secure: Number(process.env.EMAIL_PORT) === 465,
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: emailUser,
+    pass: emailPass,
   },
 });
 
 const sendEmail = async ({ to, subject, html }) => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+  if (!emailUser || !emailPass) {
     throw new Error("Email credentials are not configured.");
   }
 
   return await transporter.sendMail({
-    from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+    from: emailFrom || emailUser,
     to,
     subject,
     html,
