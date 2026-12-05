@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import useStaffRepairs from "../../hooks/useStaffRepairs";
 import {
   API_URL,
@@ -160,10 +161,12 @@ function AdminRepairs() {
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Repair Management</p>
           <h1>All Repairs</h1>
           <p>Search, filter, update status, and assign technicians.</p>
         </div>
+        <Link to="/admin-dashboard/add-repair" className="staff-btn">
+          Add Repair
+        </Link>
       </div>
 
       {error ? <div className="staff-alert error">{error}</div> : null}
@@ -202,7 +205,6 @@ function AdminRepairs() {
               <article key={repair._id} className="staff-repair-card">
                 <div className="staff-repair-card-top">
                   <div>
-                    <span className="staff-eyebrow">Repair Reference</span>
                     <h3>{repair.repairId}</h3>
                   </div>
                   <span

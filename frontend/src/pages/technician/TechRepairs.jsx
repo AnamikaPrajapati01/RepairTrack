@@ -119,7 +119,6 @@ function TechRepairs({
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Assigned Work</p>
           <h1>{title}</h1>
           <p>{subtitle}</p>
         </div>
@@ -149,7 +148,6 @@ function TechRepairs({
               <article key={repair._id} className="staff-repair-card">
                 <div className="staff-repair-card-top">
                   <div>
-                    <span className="staff-eyebrow">Repair ID</span>
                     <h3>{repair.repairId}</h3>
                   </div>
                   <span

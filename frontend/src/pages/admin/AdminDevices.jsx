@@ -129,7 +129,6 @@ function AdminDevices() {
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Device Management</p>
           <h1>Devices</h1>
           <p>Register laptops and review linked repair records.</p>
         </div>

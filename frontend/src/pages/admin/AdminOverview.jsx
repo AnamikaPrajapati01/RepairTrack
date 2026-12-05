@@ -1,22 +1,16 @@
 import { Link } from "react-router-dom";
 import useStaffRepairs from "../../hooks/useStaffRepairs";
-import { getRepairStats } from "../../utils/staffHelpers";
+import { getRepairStats, getStatusClass } from "../../utils/staffHelpers";
 
 function AdminOverview() {
   const { repairs, loading, error } = useStaffRepairs();
   const stats = getRepairStats(repairs);
+  const recentRepairs = repairs.slice(0, 8);
 
   return (
     <section>
       <div className="staff-page-header">
-        <div>
-          <p className="staff-eyebrow">Admin Overview</p>
-          <h1>Dashboard</h1>
-          <p>Live repair totals from your shop records.</p>
-        </div>
-        <Link to="/admin-dashboard/add-repair" className="staff-btn">
-          Add Repair
-        </Link>
+        <h1>Dashboard Overview</h1>
       </div>
 
       {error ? <div className="staff-alert error">{error}</div> : null}
@@ -46,19 +40,54 @@ function AdminOverview() {
 
           <div className="staff-panel">
             <div className="staff-panel-header">
-              <h2>Quick actions</h2>
-            </div>
-            <div className="staff-empty" style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <Link to="/admin-dashboard/repairs" className="staff-btn secondary">
-                View All Repairs
-              </Link>
-              <Link to="/admin-dashboard/technicians" className="staff-btn secondary">
-                Manage Technicians
-              </Link>
-              <Link to="/admin-dashboard/devices" className="staff-btn secondary">
-                Manage Devices
+              <h2>Recent Repairs</h2>
+              <Link to="/admin-dashboard/repairs" className="staff-btn secondary small">
+                View all
               </Link>
             </div>
+
+            {recentRepairs.length === 0 ? (
+              <div className="staff-empty">No repairs yet.</div>
+            ) : (
+              <div className="staff-table-wrap">
+                <table className="staff-table">
+                  <thead>
+                    <tr>
+                      <th>Repair ID</th>
+                      <th>Customer</th>
+                      <th>Device</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentRepairs.map((repair) => (
+                      <tr key={repair._id}>
+                        <td>
+                          <Link to="/admin-dashboard/repairs">
+                            {repair.repairId}
+                          </Link>
+                        </td>
+                        <td>{repair.customer?.name || "N/A"}</td>
+                        <td>
+                          {repair.device
+                            ? `${repair.device.brand} ${repair.device.model}`
+                            : "N/A"}
+                        </td>
+                        <td>
+                          <span
+                            className={`staff-status-badge ${getStatusClass(
+                              repair.repairStatus
+                            )}`}
+                          >
+                            {repair.repairStatus}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </>
       )}

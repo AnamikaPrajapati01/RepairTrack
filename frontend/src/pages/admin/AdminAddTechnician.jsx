@@ -76,7 +76,6 @@ function AdminAddTechnician() {
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Staff Accounts</p>
           <h1>Add Technician</h1>
           <p>Create a technician account with the technician role assigned automatically.</p>
         </div>

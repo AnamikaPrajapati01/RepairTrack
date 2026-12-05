@@ -200,7 +200,6 @@ function AdminAddRepair() {
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Intake</p>
           <h1>Add Repair</h1>
           <p>Register a laptop repair and assign a technician.</p>
         </div>

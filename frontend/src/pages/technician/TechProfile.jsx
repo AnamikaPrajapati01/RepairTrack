@@ -7,7 +7,6 @@ function TechProfile() {
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Account</p>
           <h1>My Profile</h1>
           <p>Your technician account details.</p>
         </div>

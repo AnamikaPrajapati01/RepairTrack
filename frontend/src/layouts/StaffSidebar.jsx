@@ -1,29 +1,37 @@
 import { NavLink } from "react-router-dom";
 import {
   ClipboardList,
+  CircleCheckBig,
   LayoutDashboard,
   LogOut,
   MonitorSmartphone,
-  PlusCircle,
+  PackageCheck,
   Settings,
+  Timer,
+  UserPlus,
   UserRound,
   Users,
   Wrench,
-  CircleCheckBig,
-  PackageCheck,
-  Timer,
 } from "lucide-react";
 
 const adminLinks = [
-  { to: "/admin-dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/admin-dashboard/repairs", label: "All Repairs", icon: ClipboardList },
-  { to: "/admin-dashboard/add-repair", label: "Add Repair", icon: PlusCircle },
-  { to: "/admin-dashboard/devices", label: "Devices", icon: MonitorSmartphone },
+  {
+    to: "/admin-dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    end: true,
+  },
+  { to: "/admin-dashboard/repairs", label: "All Repairs", icon: Wrench },
+  {
+    to: "/admin-dashboard/devices",
+    label: "Devices",
+    icon: MonitorSmartphone,
+  },
   { to: "/admin-dashboard/technicians", label: "Technicians", icon: Users },
   {
     to: "/admin-dashboard/add-technician",
     label: "Add Technician",
-    icon: Wrench,
+    icon: UserPlus,
   },
   { to: "/admin-dashboard/settings", label: "Settings", icon: Settings },
 ];
@@ -64,8 +72,7 @@ const technicianLinks = [
 
 function StaffSidebar({ role, user, onLogout, mobileOpen, onClose }) {
   const links = role === "admin" ? adminLinks : technicianLinks;
-  const workspaceLabel =
-    role === "admin" ? "Admin Workspace" : "Technician Workspace";
+  const panelLabel = role === "admin" ? "Admin Panel" : "Technician Panel";
 
   return (
     <aside className={`staff-sidebar${mobileOpen ? " is-open" : ""}`}>
@@ -74,11 +81,8 @@ function StaffSidebar({ role, user, onLogout, mobileOpen, onClose }) {
         className="staff-sidebar-brand"
         onClick={onClose}
       >
-        <span className="staff-sidebar-brand-icon">R</span>
-        <div>
-          <strong>RepairTrack</strong>
-          <span>{workspaceLabel}</span>
-        </div>
+        <strong>RepairTrack</strong>
+        <span>{panelLabel}</span>
       </NavLink>
 
       <nav className="staff-sidebar-nav" aria-label="Staff navigation">
@@ -92,7 +96,7 @@ function StaffSidebar({ role, user, onLogout, mobileOpen, onClose }) {
             }
             onClick={onClose}
           >
-            <Icon size={18} />
+            <Icon size={16} strokeWidth={1.8} />
             <span>{label}</span>
           </NavLink>
         ))}
@@ -110,7 +114,7 @@ function StaffSidebar({ role, user, onLogout, mobileOpen, onClose }) {
         </div>
 
         <button type="button" className="staff-logout-btn" onClick={onLogout}>
-          <LogOut size={16} />
+          <LogOut size={16} strokeWidth={1.8} />
           Logout
         </button>
       </div>

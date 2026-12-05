@@ -7,7 +7,6 @@ function AdminSettings() {
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Account</p>
           <h1>Settings</h1>
           <p>Your admin profile details from the current session.</p>
         </div>

@@ -34,7 +34,6 @@ function AdminTechnicians() {
     <section>
       <div className="staff-page-header">
         <div>
-          <p className="staff-eyebrow">Staff Accounts</p>
           <h1>Technicians</h1>
           <p>Review technician accounts and assigned repair counts.</p>
         </div>
