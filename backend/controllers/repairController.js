@@ -85,7 +85,14 @@ const escapeRegex = (value) =>
 // Register a new repair
 const createRepair = async (req, res) => {
   try {
-    const { customer, device, problemDescription } = req.body;
+    const {
+      customer,
+      device,
+      problemDescription,
+      repairCost,
+      estimatedDuration,
+      actualDuration,
+    } = req.body;
 
     // Technicians are always assigned to themselves; ignore any body technician ID
     const technicianId =
@@ -116,6 +123,47 @@ const createRepair = async (req, res) => {
         success: false,
         message: "Invalid customer, device, or technician ID.",
       });
+    }
+
+    let parsedCost = 0;
+    if (repairCost !== undefined && repairCost !== null && repairCost !== "") {
+      parsedCost = Number(repairCost);
+      if (Number.isNaN(parsedCost) || parsedCost < 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Repair cost must be a valid non-negative number.",
+        });
+      }
+    }
+
+    let parsedEstimated = null;
+    if (
+      estimatedDuration !== undefined &&
+      estimatedDuration !== null &&
+      estimatedDuration !== ""
+    ) {
+      parsedEstimated = Number(estimatedDuration);
+      if (Number.isNaN(parsedEstimated) || parsedEstimated < 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Estimated duration must be a valid non-negative number.",
+        });
+      }
+    }
+
+    let parsedActual = null;
+    if (
+      actualDuration !== undefined &&
+      actualDuration !== null &&
+      actualDuration !== ""
+    ) {
+      parsedActual = Number(actualDuration);
+      if (Number.isNaN(parsedActual) || parsedActual < 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Actual duration must be a valid non-negative number.",
+        });
+      }
     }
 
     const existingCustomer = await Customer.findById(customer);
@@ -162,6 +210,9 @@ const createRepair = async (req, res) => {
       device,
       technician: technicianId,
       problemDescription: problemDescription.trim(),
+      repairCost: parsedCost,
+      estimatedDuration: parsedEstimated,
+      actualDuration: parsedActual,
       repairStatus: "Received",
       receivedAt: new Date(),
     });

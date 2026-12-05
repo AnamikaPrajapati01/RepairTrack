@@ -318,37 +318,41 @@ function TechRepairs({
                 </div>
 
                 <div className="staff-inline-actions">
-                  <select
-                    className="staff-select"
-                    value={statusDrafts[repair._id] ?? repair.repairStatus}
-                    onChange={(event) =>
-                      setStatusDrafts((current) => ({
-                        ...current,
-                        [repair._id]: event.target.value,
-                      }))
-                    }
-                  >
-                    {repairStatuses.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    className="staff-btn small"
-                    disabled={updatingId === repair._id}
-                    onClick={() => handleStatusUpdate(repair)}
-                  >
-                    Update Status
-                  </button>
-                  <button
-                    type="button"
-                    className="staff-btn secondary small"
-                    onClick={() => openEdit(repair)}
-                  >
-                    Edit
-                  </button>
+                  {repair.repairStatus !== "Completed" ? (
+                    <>
+                      <select
+                        className="staff-select"
+                        value={statusDrafts[repair._id] ?? repair.repairStatus}
+                        onChange={(event) =>
+                          setStatusDrafts((current) => ({
+                            ...current,
+                            [repair._id]: event.target.value,
+                          }))
+                        }
+                      >
+                        {repairStatuses.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        className="staff-btn small"
+                        disabled={updatingId === repair._id}
+                        onClick={() => handleStatusUpdate(repair)}
+                      >
+                        Update Status
+                      </button>
+                      <button
+                        type="button"
+                        className="staff-btn secondary small"
+                        onClick={() => openEdit(repair)}
+                      >
+                        Edit
+                      </button>
+                    </>
+                  ) : null}
                   <button
                     type="button"
                     className="staff-btn secondary small"

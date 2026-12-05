@@ -31,6 +31,9 @@ function StaffAddRepair({ mode = "admin" }) {
   const [newCustomer, setNewCustomer] = useState(emptyCustomer);
   const [newDevice, setNewDevice] = useState(emptyDevice);
   const [problemDescription, setProblemDescription] = useState("");
+  const [repairCost, setRepairCost] = useState("");
+  const [estimatedDuration, setEstimatedDuration] = useState("");
+  const [actualDuration, setActualDuration] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -181,6 +184,10 @@ function StaffAddRepair({ mode = "admin" }) {
         customer: customerId,
         device: deviceId,
         problemDescription: problemDescription.trim(),
+        repairCost: repairCost === "" ? 0 : Number(repairCost),
+        estimatedDuration:
+          estimatedDuration === "" ? null : Number(estimatedDuration),
+        actualDuration: actualDuration === "" ? null : Number(actualDuration),
       };
 
       if (!isTechnician) {
@@ -451,6 +458,43 @@ function StaffAddRepair({ mode = "admin" }) {
               value={problemDescription}
               onChange={(event) => setProblemDescription(event.target.value)}
               required
+            />
+          </div>
+
+          <div className="staff-field">
+            <label>Repair Cost</label>
+            <input
+              className="staff-input"
+              type="number"
+              min="0"
+              step="0.01"
+              value={repairCost}
+              onChange={(event) => setRepairCost(event.target.value)}
+              placeholder="0"
+            />
+          </div>
+          <div className="staff-field">
+            <label>Estimated Duration (hours)</label>
+            <input
+              className="staff-input"
+              type="number"
+              min="0"
+              step="0.5"
+              value={estimatedDuration}
+              onChange={(event) => setEstimatedDuration(event.target.value)}
+              placeholder="e.g. 4"
+            />
+          </div>
+          <div className="staff-field">
+            <label>Actual Duration (hours)</label>
+            <input
+              className="staff-input"
+              type="number"
+              min="0"
+              step="0.5"
+              value={actualDuration}
+              onChange={(event) => setActualDuration(event.target.value)}
+              placeholder="Optional"
             />
           </div>
         </div>
