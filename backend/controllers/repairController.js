@@ -89,21 +89,23 @@ const createRepair = async (req, res) => {
       problemDescription,
     } = req.body;
 
-    if (!customer || !device || !problemDescription) {
+    if (!customer || !device || !technician || !problemDescription) {
       return res.status(400).json({
         success: false,
-        message: "Customer, device, and problem description are required.",
+        message:
+          "Customer, device, technician, and problem description are required.",
       });
     }
 
     // Validate MongoDB IDs
     if (
       !mongoose.Types.ObjectId.isValid(customer) ||
-      !mongoose.Types.ObjectId.isValid(device)
+      !mongoose.Types.ObjectId.isValid(device) ||
+      !mongoose.Types.ObjectId.isValid(technician)
     ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid customer or device ID.",
+        message: "Invalid customer, device, or technician ID.",
       });
     }
 
@@ -134,27 +136,17 @@ const createRepair = async (req, res) => {
       });
     }
 
-    // Validate assigned technician, if provided
-    if (technician) {
-      if (!mongoose.Types.ObjectId.isValid(technician)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid technician ID.",
-        });
-      }
+    const existingTechnician = await User.findOne({
+      _id: technician,
+      role: "technician",
+      isActive: true,
+    });
 
-      const existingTechnician = await User.findOne({
-        _id: technician,
-        role: "technician",
-        isActive: true,
+    if (!existingTechnician) {
+      return res.status(404).json({
+        success: false,
+        message: "Active technician not found.",
       });
-
-      if (!existingTechnician) {
-        return res.status(404).json({
-          success: false,
-          message: "Active technician not found.",
-        });
-      }
     }
 
     // Create repair record
@@ -162,7 +154,7 @@ const createRepair = async (req, res) => {
       repairId: generateRepairId(),
       customer,
       device,
-      technician: technician || undefined,
+      technician,
       problemDescription: problemDescription.trim(),
       repairStatus: "Received",
       receivedAt: new Date(),
@@ -594,6 +586,71 @@ const trackRepair = async (req, res) => {
   }
 };
 
+// Admin assigns or reassigns a technician to a repair
+const assignTechnician = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { technician } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid repair ID.",
+      });
+    }
+
+    if (!technician || !mongoose.Types.ObjectId.isValid(technician)) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid technician ID is required.",
+      });
+    }
+
+    const repair = await Repair.findById(id);
+
+    if (!repair) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair record not found.",
+      });
+    }
+
+    const existingTechnician = await User.findOne({
+      _id: technician,
+      role: "technician",
+      isActive: true,
+    });
+
+    if (!existingTechnician) {
+      return res.status(404).json({
+        success: false,
+        message: "Active technician not found.",
+      });
+    }
+
+    repair.technician = technician;
+    await repair.save();
+
+    const updatedRepair = await Repair.findById(repair._id)
+      .populate("customer", "name email phone")
+      .populate("device", "brand model serialNumber")
+      .populate("technician", "name email phone");
+
+    return res.status(200).json({
+      success: true,
+      message: "Technician assigned successfully.",
+      repair: updatedRepair,
+    });
+  } catch (error) {
+    console.error("Assign technician error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while assigning technician.",
+    });
+  }
+};
+
 module.exports = {
   createRepair,
   getRepairs,
@@ -601,4 +658,5 @@ module.exports = {
   getRepairHistory,
   getMyRepairs,
   trackRepair,
+  assignTechnician,
 };

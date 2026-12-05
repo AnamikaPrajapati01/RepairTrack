@@ -1,0 +1,42 @@
+import { useOutletContext } from "react-router-dom";
+
+function TechProfile() {
+  const { user } = useOutletContext();
+
+  return (
+    <section>
+      <div className="staff-page-header">
+        <div>
+          <p className="staff-eyebrow">Account</p>
+          <h1>My Profile</h1>
+          <p>Your technician account details.</p>
+        </div>
+      </div>
+
+      <div className="staff-panel staff-profile-card">
+        <div className="staff-profile-row">
+          <span>Name</span>
+          <strong>{user?.name || "—"}</strong>
+        </div>
+        <div className="staff-profile-row">
+          <span>Email</span>
+          <strong style={{ textTransform: "none" }}>{user?.email || "—"}</strong>
+        </div>
+        <div className="staff-profile-row">
+          <span>Phone</span>
+          <strong style={{ textTransform: "none" }}>{user?.phone || "—"}</strong>
+        </div>
+        <div className="staff-profile-row">
+          <span>Role</span>
+          <strong>{user?.role || "technician"}</strong>
+        </div>
+        <div className="staff-profile-row">
+          <span>Status</span>
+          <strong>{user?.isActive === false ? "Inactive" : "Active"}</strong>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default TechProfile;

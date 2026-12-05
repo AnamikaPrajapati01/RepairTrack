@@ -92,8 +92,10 @@ function Auth({ mode }) {
         const role = userData.user?.role;
 
         // Redirect based on user role
-        if (role === "admin" || role === "technician") {
-          navigate("/staff-dashboard");
+        if (role === "admin") {
+          navigate("/admin-dashboard");
+        } else if (role === "technician") {
+          navigate("/technician-dashboard");
         } else if (role === "customer") {
           navigate(redirectTo || "/dashboard", {
             state: {

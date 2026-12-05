@@ -1,5 +1,6 @@
 
 const User = require("../models/User");
+const Repair = require("../models/Repair");
 const bcrypt = require("bcryptjs");
 
 // Admin creates a technician account
@@ -69,4 +70,53 @@ const createTechnician = async (req, res) => {
   }
 };
 
-module.exports = { createTechnician };
+// Admin lists technicians with assigned repair counts
+const getTechnicians = async (req, res) => {
+  try {
+    const technicians = await User.find({ role: "technician" })
+      .select("name email phone role isActive createdAt")
+      .sort({ createdAt: -1 });
+
+    const repairCounts = await Repair.aggregate([
+      {
+        $match: {
+          technician: { $in: technicians.map((tech) => tech._id) },
+        },
+      },
+      {
+        $group: {
+          _id: "$technician",
+          assignedRepairs: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const countByTechnician = Object.fromEntries(
+      repairCounts.map((item) => [item._id.toString(), item.assignedRepairs])
+    );
+
+    return res.status(200).json({
+      success: true,
+      count: technicians.length,
+      technicians: technicians.map((technician) => ({
+        id: technician._id,
+        name: technician.name,
+        email: technician.email,
+        phone: technician.phone,
+        role: technician.role,
+        isActive: technician.isActive,
+        createdAt: technician.createdAt,
+        assignedRepairs: countByTechnician[technician._id.toString()] || 0,
+      })),
+    });
+  } catch (error) {
+    console.error("Get technicians error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while fetching technicians.",
+    });
+  }
+};
+
+module.exports = { createTechnician, getTechnicians };

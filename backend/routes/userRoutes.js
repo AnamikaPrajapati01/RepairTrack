@@ -2,11 +2,21 @@
 const express = require("express");
 const router = express.Router();
 
-const { createTechnician } = require("../controllers/userController");
+const {
+  createTechnician,
+  getTechnicians,
+} = require("../controllers/userController");
 const { protect } = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/authorizeRoles");
 
-// Only authenticated admins can create technicians
+// Only authenticated admins can manage technicians
+router.get(
+  "/technicians",
+  protect,
+  authorizeRoles("admin"),
+  getTechnicians
+);
+
 router.post(
   "/technicians",
   protect,
