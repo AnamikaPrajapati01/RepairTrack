@@ -12,6 +12,9 @@ const {
   getMyRepairs,
   trackRepair,
   assignTechnician,
+  archiveRepair,
+  restoreRepair,
+  updateRepair,
 } = require("../controllers/repairController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -25,7 +28,7 @@ router.post(
   createRepair
 );
 
-// Get all repairs
+// Get all repairs (non-archived by default; admin can pass archived=true)
 router.get(
   "/",
   protect,
@@ -60,8 +63,32 @@ router.patch(
   assignTechnician
 );
 
+// Admin soft-archives a repair
+router.delete(
+  "/:id",
+  protect,
+  authorizeRoles("admin"),
+  archiveRepair
+);
+
+// Admin restores an archived repair
+router.patch(
+  "/:id/restore",
+  protect,
+  authorizeRoles("admin"),
+  restoreRepair
+);
+
 // Get repair history
 router.get("/:id/history", protect, getRepairHistory);
+
+// Role-limited repair detail updates (keep after more specific /:id/* routes)
+router.patch(
+  "/:id",
+  protect,
+  authorizeRoles("admin", "technician"),
+  updateRepair
+);
 
 
 

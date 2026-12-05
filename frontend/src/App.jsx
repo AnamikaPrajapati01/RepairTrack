@@ -15,12 +15,14 @@ import StaffDashboard from "./pages/StaffDashboard";
 import AdminOverview from "./pages/admin/AdminOverview";
 import AdminRepairs from "./pages/admin/AdminRepairs";
 import AdminAddRepair from "./pages/admin/AdminAddRepair";
+import AdminArchivedRepairs from "./pages/admin/AdminArchivedRepairs";
 import AdminDevices from "./pages/admin/AdminDevices";
 import AdminTechnicians from "./pages/admin/AdminTechnicians";
 import AdminAddTechnician from "./pages/admin/AdminAddTechnician";
 import AdminSettings from "./pages/admin/AdminSettings";
 import TechOverview from "./pages/technician/TechOverview";
 import TechRepairs from "./pages/technician/TechRepairs";
+import TechAddRepair from "./pages/technician/TechAddRepair";
 import TechProfile from "./pages/technician/TechProfile";
 
 function App() {
@@ -59,6 +61,7 @@ function App() {
           <Route index element={<AdminOverview />} />
           <Route path="repairs" element={<AdminRepairs />} />
           <Route path="add-repair" element={<AdminAddRepair />} />
+          <Route path="archived-repairs" element={<AdminArchivedRepairs />} />
           <Route path="devices" element={<AdminDevices />} />
           <Route path="technicians" element={<AdminTechnicians />} />
           <Route path="add-technician" element={<AdminAddTechnician />} />
@@ -75,6 +78,7 @@ function App() {
         >
           <Route index element={<TechOverview />} />
           <Route path="repairs" element={<TechRepairs />} />
+          <Route path="add-repair" element={<TechAddRepair />} />
           <Route
             path="in-progress"
             element={

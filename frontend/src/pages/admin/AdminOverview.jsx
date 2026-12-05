@@ -3,8 +3,8 @@ import useStaffRepairs from "../../hooks/useStaffRepairs";
 import { getRepairStats, getStatusClass } from "../../utils/staffHelpers";
 
 function AdminOverview() {
-  const { repairs, loading, error } = useStaffRepairs();
-  const stats = getRepairStats(repairs);
+  const { repairs, loading, error, total } = useStaffRepairs({ limit: 100 });
+  const stats = { ...getRepairStats(repairs), total };
   const recentRepairs = repairs.slice(0, 8);
 
   return (

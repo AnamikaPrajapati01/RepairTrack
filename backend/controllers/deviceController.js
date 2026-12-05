@@ -73,10 +73,11 @@ const getDevices = async (req, res) => {
 
     const filter = {};
 
-    // Technicians can only see devices linked to their assigned repairs
+    // Technicians can only see devices linked to their active assigned repairs
     if (req.user.role === "technician") {
       const assignedRepairs = await Repair.find({
         technician: req.user.id,
+        isDeleted: false,
       }).select("device");
 
       const assignedDeviceIds = assignedRepairs.map(

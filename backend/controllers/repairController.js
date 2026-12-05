@@ -79,29 +79,38 @@ const sendRepairReceivedNotification = async (repair) => {
   }
 };
 
+const escapeRegex = (value) =>
+  String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 // Register a new repair
 const createRepair = async (req, res) => {
   try {
-    const {
-      customer,
-      device,
-      technician,
-      problemDescription,
-    } = req.body;
+    const { customer, device, problemDescription } = req.body;
 
-    if (!customer || !device || !technician || !problemDescription) {
+    // Technicians are always assigned to themselves; ignore any body technician ID
+    const technicianId =
+      req.user.role === "technician"
+        ? req.user.id
+        : req.body.technician;
+
+    if (!customer || !device || !problemDescription) {
       return res.status(400).json({
         success: false,
-        message:
-          "Customer, device, technician, and problem description are required.",
+        message: "Customer, device, and problem description are required.",
       });
     }
 
-    // Validate MongoDB IDs
+    if (req.user.role === "admin" && !technicianId) {
+      return res.status(400).json({
+        success: false,
+        message: "An active technician must be selected.",
+      });
+    }
+
     if (
       !mongoose.Types.ObjectId.isValid(customer) ||
       !mongoose.Types.ObjectId.isValid(device) ||
-      !mongoose.Types.ObjectId.isValid(technician)
+      !mongoose.Types.ObjectId.isValid(technicianId)
     ) {
       return res.status(400).json({
         success: false,
@@ -109,7 +118,6 @@ const createRepair = async (req, res) => {
       });
     }
 
-    // Find customer
     const existingCustomer = await Customer.findById(customer);
 
     if (!existingCustomer) {
@@ -119,7 +127,6 @@ const createRepair = async (req, res) => {
       });
     }
 
-    // Find laptop and verify its owner
     const existingDevice = await Device.findById(device);
 
     if (!existingDevice) {
@@ -137,7 +144,7 @@ const createRepair = async (req, res) => {
     }
 
     const existingTechnician = await User.findOne({
-      _id: technician,
+      _id: technicianId,
       role: "technician",
       isActive: true,
     });
@@ -149,12 +156,11 @@ const createRepair = async (req, res) => {
       });
     }
 
-    // Create repair record
     const repair = await Repair.create({
       repairId: generateRepairId(),
       customer,
       device,
-      technician,
+      technician: technicianId,
       problemDescription: problemDescription.trim(),
       repairStatus: "Received",
       receivedAt: new Date(),
@@ -189,19 +195,39 @@ const createRepair = async (req, res) => {
   }
 };
 
-// Get all repair records
+// Get repair records with pagination, search, and filters
 const getRepairs = async (req, res) => {
   try {
-    const { status, customerId } = req.query;
+    const { status, customerId, archived, search } = req.query;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 10));
+    const skip = (page - 1) * limit;
     const filter = {};
 
-    // Technicians can only see repairs assigned to them
     if (req.user.role === "technician") {
       filter.technician = req.user.id;
+      filter.isDeleted = false;
+    } else if (req.user.role === "admin") {
+      if (archived === "true") {
+        filter.isDeleted = true;
+      } else {
+        filter.isDeleted = false;
+      }
+    } else {
+      filter.isDeleted = false;
     }
 
     if (status) {
-      filter.repairStatus = status;
+      const statuses = String(status)
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      if (statuses.length === 1) {
+        filter.repairStatus = statuses[0];
+      } else if (statuses.length > 1) {
+        filter.repairStatus = { $in: statuses };
+      }
     }
 
     if (customerId) {
@@ -215,15 +241,45 @@ const getRepairs = async (req, res) => {
       filter.customer = customerId;
     }
 
-    const repairs = await Repair.find(filter)
-      .populate("customer", "name email phone")
-      .populate("device", "brand model serialNumber")
-      .populate("technician", "name email")
-      .sort({ createdAt: -1 });
+    if (search && String(search).trim()) {
+      const searchRegex = new RegExp(escapeRegex(String(search).trim()), "i");
+      const [matchedCustomers, matchedDevices] = await Promise.all([
+        Customer.find({
+          $or: [{ name: searchRegex }, { phone: searchRegex }],
+        }).select("_id"),
+        Device.find({
+          $or: [{ model: searchRegex }, { brand: searchRegex }],
+        }).select("_id"),
+      ]);
+
+      filter.$or = [
+        { repairId: searchRegex },
+        { customer: { $in: matchedCustomers.map((item) => item._id) } },
+        { device: { $in: matchedDevices.map((item) => item._id) } },
+      ];
+    }
+
+    const [total, repairs] = await Promise.all([
+      Repair.countDocuments(filter),
+      Repair.find(filter)
+        .populate("customer", "name email phone")
+        .populate("device", "brand model serialNumber")
+        .populate("technician", "name email")
+        .populate("deletedBy", "name email role")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+    ]);
+
+    const totalPages = Math.max(1, Math.ceil(total / limit));
 
     return res.status(200).json({
       success: true,
       count: repairs.length,
+      total,
+      page,
+      limit,
+      totalPages,
       repairs,
     });
   } catch (error) {
@@ -343,6 +399,13 @@ const updateRepairStatus = async (req, res) => {
       });
     }
 
+    if (repair.isDeleted) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair record not found.",
+      });
+    }
+
     // Technicians can update only repairs assigned to them
     if (
       req.user.role === "technician" &&
@@ -430,6 +493,14 @@ const getRepairHistory = async (req, res) => {
       });
     }
 
+    // Archived repairs are admin-only (history and records preserved)
+    if (repair.isDeleted && req.user.role !== "admin") {
+      return res.status(404).json({
+        success: false,
+        message: "Repair not found.",
+      });
+    }
+
     // Check access permissions
     if (req.user.role === "technician") {
       if (
@@ -494,8 +565,11 @@ const getMyRepairs = async (req, res) => {
       });
     }
 
-    // Retrieve only this customer's repairs
-    const repairs = await Repair.find({ customer: customer._id })
+    // Retrieve only this customer's active (non-archived) repairs
+    const repairs = await Repair.find({
+      customer: customer._id,
+      isDeleted: false,
+    })
       .populate("device", "brand model serialNumber specifications")
       .populate("technician", "name email phone")
       .sort({ createdAt: -1 });
@@ -526,9 +600,10 @@ const trackRepair = async (req, res) => {
       });
     }
 
-    // Find repair using its unique Repair ID
+    // Find repair using its unique Repair ID (exclude archived)
     const repair = await Repair.findOne({
       repairId: repairId.trim().toUpperCase(),
+      isDeleted: false,
     });
 
     if (!repair) {
@@ -608,7 +683,7 @@ const assignTechnician = async (req, res) => {
 
     const repair = await Repair.findById(id);
 
-    if (!repair) {
+    if (!repair || repair.isDeleted) {
       return res.status(404).json({
         success: false,
         message: "Repair record not found.",
@@ -651,6 +726,263 @@ const assignTechnician = async (req, res) => {
   }
 };
 
+// Admin soft-archives a repair (history and notifications preserved)
+const archiveRepair = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid repair ID.",
+      });
+    }
+
+    const repair = await Repair.findById(id);
+
+    if (!repair) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair record not found.",
+      });
+    }
+
+    if (repair.isDeleted) {
+      return res.status(400).json({
+        success: false,
+        message: "Repair is already archived.",
+      });
+    }
+
+    repair.isDeleted = true;
+    repair.deletedAt = new Date();
+    repair.deletedBy = req.user.id;
+    await repair.save();
+
+    const archivedRepair = await Repair.findById(repair._id)
+      .populate("customer", "name email phone")
+      .populate("device", "brand model serialNumber")
+      .populate("technician", "name email")
+      .populate("deletedBy", "name email role");
+
+    return res.status(200).json({
+      success: true,
+      message: "Repair archived successfully.",
+      repair: archivedRepair,
+    });
+  } catch (error) {
+    console.error("Archive repair error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while archiving repair.",
+    });
+  }
+};
+
+// Admin restores an archived repair
+const restoreRepair = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid repair ID.",
+      });
+    }
+
+    const repair = await Repair.findById(id);
+
+    if (!repair) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair record not found.",
+      });
+    }
+
+    if (!repair.isDeleted) {
+      return res.status(400).json({
+        success: false,
+        message: "Repair is not archived.",
+      });
+    }
+
+    repair.isDeleted = false;
+    repair.deletedAt = null;
+    repair.deletedBy = null;
+    await repair.save();
+
+    const restoredRepair = await Repair.findById(repair._id)
+      .populate("customer", "name email phone")
+      .populate("device", "brand model serialNumber")
+      .populate("technician", "name email");
+
+    return res.status(200).json({
+      success: true,
+      message: "Repair restored successfully.",
+      repair: restoredRepair,
+    });
+  } catch (error) {
+    console.error("Restore repair error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while restoring repair.",
+    });
+  }
+};
+
+// Role-limited repair detail updates
+const updateRepair = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid repair ID.",
+      });
+    }
+
+    const repair = await Repair.findById(id);
+
+    if (!repair || repair.isDeleted) {
+      return res.status(404).json({
+        success: false,
+        message: "Repair record not found.",
+      });
+    }
+
+    if (req.user.role === "technician") {
+      if (
+        !repair.technician ||
+        repair.technician.toString() !== req.user.id
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only edit repairs assigned to you.",
+        });
+      }
+    } else if (req.user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied.",
+      });
+    }
+
+    const {
+      problemDescription,
+      diagnosis,
+      repairCost,
+      estimatedDuration,
+      actualDuration,
+      technician,
+    } = req.body;
+
+    if (problemDescription !== undefined) {
+      const value = String(problemDescription).trim();
+      if (!value) {
+        return res.status(400).json({
+          success: false,
+          message: "Problem description cannot be empty.",
+        });
+      }
+      repair.problemDescription = value;
+    }
+
+    if (diagnosis !== undefined) {
+      repair.diagnosis = String(diagnosis).trim();
+    }
+
+    if (repairCost !== undefined) {
+      const cost = Number(repairCost);
+      if (Number.isNaN(cost) || cost < 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Repair cost must be a valid non-negative number.",
+        });
+      }
+      repair.repairCost = cost;
+    }
+
+    if (estimatedDuration !== undefined) {
+      if (estimatedDuration === null || estimatedDuration === "") {
+        repair.estimatedDuration = null;
+      } else {
+        const duration = Number(estimatedDuration);
+        if (Number.isNaN(duration) || duration < 0) {
+          return res.status(400).json({
+            success: false,
+            message: "Estimated duration must be a valid non-negative number.",
+          });
+        }
+        repair.estimatedDuration = duration;
+      }
+    }
+
+    if (actualDuration !== undefined) {
+      if (actualDuration === null || actualDuration === "") {
+        repair.actualDuration = null;
+      } else {
+        const duration = Number(actualDuration);
+        if (Number.isNaN(duration) || duration < 0) {
+          return res.status(400).json({
+            success: false,
+            message: "Actual duration must be a valid non-negative number.",
+          });
+        }
+        repair.actualDuration = duration;
+      }
+    }
+
+    // Only admins may reassign technicians; ignore any technician ID from technicians
+    if (technician !== undefined && req.user.role === "admin") {
+      if (!mongoose.Types.ObjectId.isValid(technician)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid technician ID.",
+        });
+      }
+
+      const existingTechnician = await User.findOne({
+        _id: technician,
+        role: "technician",
+        isActive: true,
+      });
+
+      if (!existingTechnician) {
+        return res.status(404).json({
+          success: false,
+          message: "Active technician not found.",
+        });
+      }
+
+      repair.technician = technician;
+    }
+
+    await repair.save();
+
+    const updatedRepair = await Repair.findById(repair._id)
+      .populate("customer", "name email phone")
+      .populate("device", "brand model serialNumber")
+      .populate("technician", "name email phone");
+
+    return res.status(200).json({
+      success: true,
+      message: "Repair updated successfully.",
+      repair: updatedRepair,
+    });
+  } catch (error) {
+    console.error("Update repair error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating repair.",
+    });
+  }
+};
+
 module.exports = {
   createRepair,
   getRepairs,
@@ -659,4 +991,7 @@ module.exports = {
   getMyRepairs,
   trackRepair,
   assignTechnician,
+  archiveRepair,
+  restoreRepair,
+  updateRepair,
 };

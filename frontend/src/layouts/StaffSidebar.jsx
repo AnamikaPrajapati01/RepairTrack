@@ -1,11 +1,13 @@
 import { NavLink } from "react-router-dom";
 import {
+  Archive,
   ClipboardList,
   CircleCheckBig,
   LayoutDashboard,
   LogOut,
   MonitorSmartphone,
   PackageCheck,
+  PlusCircle,
   Settings,
   Timer,
   UserPlus,
@@ -22,6 +24,16 @@ const adminLinks = [
     end: true,
   },
   { to: "/admin-dashboard/repairs", label: "All Repairs", icon: Wrench },
+  {
+    to: "/admin-dashboard/add-repair",
+    label: "Add Repair",
+    icon: PlusCircle,
+  },
+  {
+    to: "/admin-dashboard/archived-repairs",
+    label: "Archived Repairs",
+    icon: Archive,
+  },
   {
     to: "/admin-dashboard/devices",
     label: "Devices",
@@ -47,6 +59,11 @@ const technicianLinks = [
     to: "/technician-dashboard/repairs",
     label: "My Repairs",
     icon: ClipboardList,
+  },
+  {
+    to: "/technician-dashboard/add-repair",
+    label: "Add Repair",
+    icon: PlusCircle,
   },
   {
     to: "/technician-dashboard/in-progress",
