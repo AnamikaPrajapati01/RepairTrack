@@ -35,12 +35,19 @@ function Auth({ mode }) {
     try {
       const endpoint = isRegister ? "register" : "login";
 
+      // Prefer live form values so browser autofill is included even if
+      // React state did not receive an onChange event.
+      const formData = new FormData(e.currentTarget);
+      const email = String(formData.get("email") || form.email)
+        .toLowerCase()
+        .trim();
+      const password = String(formData.get("password") || form.password);
+      const name = String(formData.get("name") || form.name).trim();
+      const phone = String(formData.get("phone") || form.phone).trim();
+
       const payload = isRegister
-        ? form
-        : {
-            email: form.email,
-            password: form.password,
-          };
+        ? { name, email, phone, password }
+        : { email, password };
 
       // Login or register request
       const response = await fetch(

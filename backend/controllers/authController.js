@@ -99,7 +99,10 @@ const registerUser = async (req, res) => {
 // Login an existing customer
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = String(req.body.email || "")
+      .toLowerCase()
+      .trim();
+    const password = String(req.body.password || "");
 
     // Validate required fields
     if (!email || !password) {
@@ -110,9 +113,7 @@ const loginUser = async (req, res) => {
     }
 
     // Find user by email
-    const user = await User.findOne({
-      email: email.toLowerCase().trim(),
-    });
+    const user = await User.findOne({ email });
 
     if (!user) {
       return res.status(401).json({

@@ -23,24 +23,37 @@ const createAdmin = async () => {
     console.log("MongoDB connected.");
 
     const email = process.env.ADMIN_EMAIL.toLowerCase().trim();
+    // Trim so accidental spaces in .env (e.g. "ADMIN_PASSWORD= mypass") are not hashed.
+    const password = String(process.env.ADMIN_PASSWORD).trim();
+    const name = String(process.env.ADMIN_NAME).trim();
+    const phone = process.env.ADMIN_PHONE
+      ? String(process.env.ADMIN_PHONE).trim()
+      : "";
 
+    if (password.length < 8) {
+      throw new Error("ADMIN_PASSWORD must be at least 8 characters long.");
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
     const existingAdmin = await User.findOne({ email });
 
     if (existingAdmin) {
-      console.log("An account with this email already exists.");
+      existingAdmin.name = name;
+      existingAdmin.password = hashedPassword;
+      existingAdmin.phone = phone;
+      existingAdmin.role = "admin";
+      existingAdmin.isActive = true;
+      await existingAdmin.save();
+
+      console.log("Existing admin account updated successfully.");
       return;
     }
 
-    const hashedPassword = await bcrypt.hash(
-      process.env.ADMIN_PASSWORD,
-      10
-    );
-
     await User.create({
-      name: process.env.ADMIN_NAME,
+      name,
       email,
       password: hashedPassword,
-      phone: process.env.ADMIN_PHONE || "",
+      phone,
       role: "admin",
     });
 

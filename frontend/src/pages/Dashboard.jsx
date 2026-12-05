@@ -58,6 +58,7 @@ function Dashboard() {
 
   const [userName, setUserName] = useState("");
   const [repairs, setRepairs] = useState([]);
+  const [search, setSearch] = useState("");
   const [historyByRepair, setHistoryByRepair] = useState({});
   const [historyErrors, setHistoryErrors] = useState({});
   const [expandedHistory, setExpandedHistory] = useState({});
@@ -192,6 +193,23 @@ function Dashboard() {
       )
   ).length;
 
+  const searchValue = search.trim().toLowerCase();
+  const filteredRepairs = repairs.filter((repair) => {
+    if (!searchValue) return true;
+
+    return [
+      repair.repairId,
+      repair.repairStatus,
+      repair.problemDescription,
+      repair.device?.brand,
+      repair.device?.model,
+      repair.device?.serialNumber,
+      repair.technician?.name,
+    ].some((value) =>
+      String(value || "").toLowerCase().includes(searchValue)
+    );
+  });
+
   const logout = () => {
     sessionStorage.removeItem("repairTrackToken");
     window.dispatchEvent(new Event("repairtrack-auth-changed"));
@@ -232,9 +250,16 @@ function Dashboard() {
             </p>
           </div>
 
-          <Link to="/track" className="track-new-button">
-            + Track a Repair
-          </Link>
+          <div className="dashboard-search-wrap">
+            <input
+              type="search"
+              className="dashboard-search"
+              placeholder="Search by Repair ID, laptop, status..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search your repairs"
+            />
+          </div>
         </div>
 
         {loading ? (
@@ -301,7 +326,11 @@ function Dashboard() {
                 </div>
 
                 <span className="repair-count">
-                  {repairs.length} {repairs.length === 1 ? "Repair" : "Repairs"}
+                  {filteredRepairs.length}{" "}
+                  {filteredRepairs.length === 1 ? "Repair" : "Repairs"}
+                  {searchValue
+                    ? ` of ${repairs.length}`
+                    : ""}
                 </span>
               </div>
 
@@ -313,11 +342,19 @@ function Dashboard() {
                     You do not have any registered laptop repairs yet.
                     Your repair records will appear here.
                   </p>
-                  <Link to="/track">Track a Repair</Link>
+                </div>
+              ) : filteredRepairs.length === 0 ? (
+                <div className="empty-dashboard">
+                  <div className="empty-dashboard-icon">⌕</div>
+                  <h3>No matching repairs</h3>
+                  <p>
+                    No repairs match “{search.trim()}”. Try a different
+                    Repair ID, laptop name, or status.
+                  </p>
                 </div>
               ) : (
                 <div className="repair-list">
-                  {repairs.map((repair) => {
+                  {filteredRepairs.map((repair) => {
                     const currentIndex = repairStatuses.indexOf(
                       repair.repairStatus
                     );
@@ -510,10 +547,6 @@ function Dashboard() {
                         </details>
 
                         <div className="repair-card-footer">
-                          <span>
-                            Keep your repair reference for future enquiries.
-                          </span>
-
                           <Link
                             to="/track"
                             state={{ repairId: repair.repairId }}
