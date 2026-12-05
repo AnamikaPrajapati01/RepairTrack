@@ -70,6 +70,42 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 46px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-toggle:hover {
+  background: transparent;
+  color: var(--purple);
+}
+
+.password-toggle:disabled {
+  opacity: 1;
+}
+
 .auth-card input:focus {
   border-color: var(--purple);
   box-shadow: 0 0 0 3px rgba(121, 86, 168, 0.14);
@@ -79,7 +115,7 @@
   color: #a598b4;
 }
 
-.auth-card form button {
+.auth-card form > button[type="submit"] {
   width: 100%;
   margin-top: 25px;
   padding: 14px;
@@ -94,11 +130,11 @@
   transition: background 0.2s;
 }
 
-.auth-card form button:hover {
+.auth-card form > button[type="submit"]:hover {
   background: var(--purple-dark);
 }
 
-.auth-card form button:disabled {
+.auth-card form > button[type="submit"]:disabled {
   cursor: not-allowed;
   opacity: 0.65;
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import PasswordField from "../components/PasswordField";
 import "./Auth.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -97,26 +98,26 @@ function ResetPassword() {
             maxLength={6}
           />
 
-          <label>New Password</label>
-          <input
-            type="password"
+          <PasswordField
             name="password"
+            label="New Password"
             placeholder="Enter a new password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
             minLength={8}
+            autoComplete="new-password"
           />
 
-          <label>Confirm Password</label>
-          <input
-            type="password"
+          <PasswordField
             name="confirmPassword"
+            label="Confirm Password"
             placeholder="Confirm your new password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
             required
             minLength={8}
+            autoComplete="new-password"
           />
 
           {error && <div className="error">{error}</div>}

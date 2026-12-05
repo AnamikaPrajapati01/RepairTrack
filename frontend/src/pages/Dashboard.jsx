@@ -39,12 +39,28 @@ function formatDate(date) {
   });
 }
 
+function formatHistoryTime(date) {
+  if (!date) return "Date unavailable";
+
+  return new Date(date).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+const HISTORY_PREVIEW_COUNT = 3;
+
 function Dashboard() {
   const navigate = useNavigate();
 
+  const [userName, setUserName] = useState("");
   const [repairs, setRepairs] = useState([]);
   const [historyByRepair, setHistoryByRepair] = useState({});
   const [historyErrors, setHistoryErrors] = useState({});
+  const [expandedHistory, setExpandedHistory] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -58,6 +74,23 @@ function Dashboard() {
       }
 
       try {
+        const meResponse = await fetch(`${API_URL}/auth/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const meData = await meResponse.json();
+
+        if (meResponse.status === 401 || meResponse.status === 403) {
+          sessionStorage.removeItem("repairTrackToken");
+          navigate("/login");
+          return;
+        }
+
+        if (meResponse.ok) {
+          setUserName(meData.user?.name || "");
+        }
+
         const response = await fetch(
           `${API_URL}/repairs/my-repairs`,
           {
@@ -174,7 +207,7 @@ function Dashboard() {
 
         <div className="dashboard-nav-actions">
           <span className="dashboard-portal-label">
-            Customer Portal
+            {userName || "Customer"}
           </span>
 
           <button onClick={logout} className="dashboard-logout">
@@ -186,8 +219,12 @@ function Dashboard() {
       <section className="dashboard-content">
         <div className="dashboard-heading">
           <div>
-            <p className="eyebrow">CUSTOMER PORTAL</p>
-            <h1>Welcome to Your Dashboard</h1>
+            <p className="eyebrow">CUSTOMER DASHBOARD</p>
+            <h1>
+              {userName
+                ? `Welcome, ${userName}`
+                : "Welcome to Your Dashboard"}
+            </h1>
             <p>
               Keep track of your laptop repairs and stay updated
               on their progress.
@@ -289,6 +326,15 @@ function Dashboard() {
                     )
                       .slice()
                       .reverse();
+                    const isHistoryExpanded =
+                      !!expandedHistory[repair._id];
+                    const visibleHistory = isHistoryExpanded
+                      ? history
+                      : history.slice(0, HISTORY_PREVIEW_COUNT);
+                    const hiddenHistoryCount = Math.max(
+                      0,
+                      history.length - HISTORY_PREVIEW_COUNT
+                    );
 
                     return (
                       <article className="repair-card" key={repair._id}>
@@ -376,7 +422,7 @@ function Dashboard() {
                               Status History ({history.length})
                             </span>
                             <span className="history-summary-hint">
-                              View updates
+                              Latest first
                             </span>
                           </summary>
 
@@ -389,30 +435,75 @@ function Dashboard() {
                               No status updates have been recorded yet.
                             </p>
                           ) : (
-                            <div className="customer-history-list">
-                              {history.map((entry) => (
-                                <div
-                                  className="customer-history-item"
-                                  key={entry._id}
+                            <div className="customer-history-panel">
+                              <div
+                                className={`customer-history-list${
+                                  isHistoryExpanded && history.length > 4
+                                    ? " is-scrollable"
+                                    : ""
+                                }`}
+                              >
+                                {visibleHistory.map((entry, index) => (
+                                  <div
+                                    className={`customer-history-item${
+                                      index === 0 ? " is-latest" : ""
+                                    }`}
+                                    key={entry._id}
+                                  >
+                                    <div className="history-item-main">
+                                      <div className="history-item-status">
+                                        <span
+                                          className={`history-status-chip ${getStatusClass(
+                                            entry.newStatus
+                                          )}`}
+                                        >
+                                          {entry.newStatus}
+                                        </span>
+                                        {index === 0 ? (
+                                          <span className="history-latest-tag">
+                                            Latest
+                                          </span>
+                                        ) : null}
+                                      </div>
+                                      <time
+                                        className="history-item-time"
+                                        dateTime={
+                                          entry.createdAt || undefined
+                                        }
+                                      >
+                                        {formatHistoryTime(entry.createdAt)}
+                                      </time>
+                                    </div>
+
+                                    <p className="history-item-meta">
+                                      From {entry.previousStatus || "—"}
+                                      {" · "}
+                                      Updated by{" "}
+                                      {entry.updatedBy?.role || "Staff"}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+
+                              {hiddenHistoryCount > 0 ? (
+                                <button
+                                  type="button"
+                                  className="history-toggle"
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                    setExpandedHistory((current) => ({
+                                      ...current,
+                                      [repair._id]: !isHistoryExpanded,
+                                    }));
+                                  }}
                                 >
-                                  <strong>
-                                    {entry.previousStatus} → {entry.newStatus}
-                                  </strong>
-
-                                  <p>
-                                    Updated by:{" "}
-                                    {entry.updatedBy?.role || "Staff"}
-                                  </p>
-
-                                  <small>
-                                    {entry.createdAt
-                                      ? new Date(
-                                          entry.createdAt
-                                        ).toLocaleString()
-                                      : "Date unavailable"}
-                                  </small>
-                                </div>
-                              ))}
+                                  {isHistoryExpanded
+                                    ? "Show less"
+                                    : `Show ${hiddenHistoryCount} earlier update${
+                                        hiddenHistoryCount === 1 ? "" : "s"
+                                      }`}
+                                </button>
+                              ) : null}
                             </div>
                           )}
                         </details>

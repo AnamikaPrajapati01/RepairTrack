@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import PasswordField from "../components/PasswordField";
 import "./Auth.css";
 
 function Auth({ mode }) {
@@ -163,15 +164,15 @@ function Auth({ mode }) {
             required
           />
 
-          <label>Password</label>
-          <input
-            type="password"
+          <PasswordField
             name="password"
+            label="Password"
             placeholder="Enter your password"
             value={form.password}
             onChange={handleChange}
             required
             minLength={8}
+            autoComplete={isRegister ? "new-password" : "current-password"}
           />
 
           {!isRegister && (
