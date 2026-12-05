@@ -194,6 +194,7 @@ function Dashboard() {
 
   const logout = () => {
     sessionStorage.removeItem("repairTrackToken");
+    window.dispatchEvent(new Event("repairtrack-auth-changed"));
     navigate("/login");
   };
 

@@ -63,6 +63,7 @@ function Auth({ mode }) {
       if (data.token) {
         // Save authentication token
         sessionStorage.setItem("repairTrackToken", data.token);
+        window.dispatchEvent(new Event("repairtrack-auth-changed"));
 
         if (isRegister) {
           // Newly registered customers go to their dashboard

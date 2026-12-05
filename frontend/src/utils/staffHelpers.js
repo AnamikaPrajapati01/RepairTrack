@@ -24,6 +24,7 @@ export function getToken() {
 
 export function clearToken() {
   sessionStorage.removeItem("repairTrackToken");
+  window.dispatchEvent(new Event("repairtrack-auth-changed"));
 }
 
 export function authHeaders(token = getToken()) {

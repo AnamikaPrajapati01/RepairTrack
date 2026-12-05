@@ -53,6 +53,42 @@
   gap: 1rem;
 }
 
+.site-nav-checking {
+  display: inline-block;
+  width: 4.5rem;
+  height: 1rem;
+}
+
+.site-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 11rem;
+  color: var(--plum);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.site-user-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #efe8f8;
+  color: var(--purple);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.site-user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .site-register-link {
   display: inline-flex;
   align-items: center;
@@ -90,5 +126,9 @@
 
   .site-nav-actions {
     margin-left: auto;
+  }
+
+  .site-user-chip {
+    max-width: 8.5rem;
   }
 }

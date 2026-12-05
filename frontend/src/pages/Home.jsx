@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Bell,
   ChevronDown,
@@ -13,6 +13,7 @@ import {
   UserRound,
   Wrench,
 } from "lucide-react";
+import SiteHeader from "../components/SiteHeader";
 import "./Home.css";
 
 const features = [
@@ -94,28 +95,7 @@ function Home() {
 
   return (
     <main className="sc-home">
-      <header className="sc-nav">
-        <div className="sc-nav-inner">
-          <Link to="/" className="sc-logo">
-            RepairTrack
-          </Link>
-
-          <nav className="sc-nav-links" aria-label="Primary">
-            <NavLink to="/features">Features</NavLink>
-            <NavLink to="/how-it-works">How It Works</NavLink>
-            <NavLink to="/track">Track Repair</NavLink>
-          </nav>
-
-          <div className="sc-nav-actions">
-            <Link to="/login" className="sc-nav-login">
-              Login
-            </Link>
-            <Link to="/register" className="sc-btn sc-btn-primary">
-              Get Started
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="sc-hero">
         <div className="sc-hero-inner">
