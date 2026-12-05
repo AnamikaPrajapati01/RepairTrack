@@ -140,34 +140,18 @@ function Home() {
             </div>
           </div>
 
-          <aside className="sc-hero-mock" aria-label="Sample repair tracking preview">
-            <div className="sc-mock">
-              <div className="sc-mock-head">
-                <span>Repair status</span>
-                <em>Sample preview</em>
-              </div>
-              <div className="sc-mock-id">
-                <p>Repair ID</p>
-                <strong>RT-SAMPLE-1042</strong>
-              </div>
-              <div className="sc-mock-status">
-                <span>Current stage</span>
-                <strong>Repairing</strong>
-              </div>
-              <div className="sc-mock-progress">
-                <div className="sc-mock-bar">
-                  <i style={{ width: "57%" }} />
-                </div>
-                <p>Stage 4 of 7 · Sample data only</p>
-              </div>
-              <ul className="sc-mock-stages">
-                <li className="done">Received</li>
-                <li className="done">Diagnosing</li>
-                <li className="done">Waiting for Parts</li>
-                <li className="active">Repairing</li>
-                <li>Testing</li>
-                <li>Ready for Pickup</li>
-              </ul>
+          <aside className="sc-hero-visual" aria-label="Laptop repair tracking preview">
+            <div className="sc-hero-frame">
+              <img
+                src="/hero-laptop-repair.jpg"
+                alt="Laptop showing a repair status tracking screen"
+                width="960"
+                height="720"
+              />
+            </div>
+            <div className="sc-hero-chip">
+              <span>Repair progress</span>
+              <strong>Status you can follow</strong>
             </div>
           </aside>
         </div>
@@ -266,9 +250,6 @@ function Home() {
               <li>Update statuses as work progresses</li>
               <li>Keep repair details easy to find</li>
             </ul>
-            <Link to="/register" className="sc-text-link light">
-              Get Started
-            </Link>
           </article>
         </div>
       </section>

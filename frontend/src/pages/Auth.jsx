@@ -194,8 +194,8 @@ function Auth({ mode }) {
           </Link>
         </p>
 
-        <Link to="/track" className="back-link">
-          Back to Repair Tracking
+        <Link to="/" className="back-link">
+          Back to Home
         </Link>
       </div>
     </main>

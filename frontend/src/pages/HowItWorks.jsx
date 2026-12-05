@@ -1,98 +1,140 @@
 import { Link } from "react-router-dom";
+import {
+  Bell,
+  ClipboardList,
+  Laptop,
+  PackageSearch,
+  ScanSearch,
+  ShieldCheck,
+  Store,
+  UserRound,
+  Wrench,
+} from "lucide-react";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
-import "./MarketingPage.css";
+import "./HowItWorks.css";
 
 const steps = [
   {
     number: "01",
-    title: "Shop logs the laptop",
-    body: "At intake, staff register the device, note the problem, and issue a unique Repair ID the customer can keep.",
+    title: "Shop registers the laptop",
+    body: "At intake, staff log the device, note the problem, and issue a unique Repair ID the customer can keep.",
+    icon: Store,
+    tone: "mist",
   },
   {
     number: "02",
-    title: "Customer tracks progress",
-    body: "After signing in, customers look up the ticket with their Repair ID and registered phone number, or follow it from the customer dashboard.",
+    title: "Technician updates progress",
+    body: "As work moves through diagnosis, parts, repair, and testing, staff update the ticket stage in RepairTrack.",
+    icon: Wrench,
+    tone: "lavender",
   },
   {
     number: "03",
-    title: "Staff update each stage",
-    body: "As work moves from diagnosing to parts, repairing, testing, and ready for pickup, staff update the status in RepairTrack.",
+    title: "Customer follows the journey",
+    body: "After signing in, customers check live status with their Repair ID and phone number, or from the dashboard.",
+    icon: UserRound,
+    tone: "white",
   },
   {
     number: "04",
-    title: "Updates land automatically",
-    body: "Each stage change shows in the timeline. Email notifications can alert customers when something important changes.",
+    title: "Updates stay visible",
+    body: "Each stage change appears in the timeline. When enabled, email notifications can alert customers about important changes.",
+    icon: Bell,
+    tone: "plum",
   },
 ];
 
 const stages = [
-  "Received",
-  "Diagnosing",
-  "Waiting for Parts",
-  "Repairing",
-  "Testing",
-  "Ready for Pickup",
-  "Completed",
+  { name: "Received", icon: PackageSearch },
+  { name: "Diagnosing", icon: ScanSearch },
+  { name: "Waiting for Parts", icon: PackageSearch },
+  { name: "Repairing", icon: Wrench },
+  { name: "Testing", icon: ShieldCheck },
+  { name: "Ready for Pickup", icon: Laptop },
+  { name: "Completed", icon: ClipboardList },
 ];
 
 function HowItWorks() {
   return (
-    <main className="marketing-page">
+    <main className="hiw-page">
       <SiteHeader />
 
-      <section className="marketing-hero">
-        <p className="marketing-kicker">How it works</p>
-        <h1>Three steps from drop-off to done—plus clear stages in between.</h1>
-        <p className="marketing-lead">
-          Simple for the shop. Clear for the customer. No mystery about where
-          the laptop sits in the queue.
-        </p>
+      <section className="hiw-section">
+        <div className="hiw-wrap">
+          <header className="hiw-section-head">
+            <p className="hiw-eyebrow">How it works</p>
+            <h1>Four steps that keep everyone aligned.</h1>
+            <p>
+              RepairTrack gives shops a simple way to update progress and gives
+              customers a clear view of where their laptop stands.
+            </p>
+          </header>
+
+          <div className="hiw-steps">
+            {steps.map((step) => {
+              const Icon = step.icon;
+              return (
+                <article key={step.number} className={`tone-${step.tone}`}>
+                  <div className="hiw-step-top">
+                    <span>{step.number}</span>
+                    <div className="hiw-step-icon">
+                      <Icon size={18} strokeWidth={2} />
+                    </div>
+                  </div>
+                  <h2>{step.title}</h2>
+                  <p>{step.body}</p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      <section className="marketing-content">
-        <ol className="marketing-steps">
-          {steps.map((step) => (
-            <li key={step.number}>
-              <span>{step.number}</span>
-              <div>
-                <h2>{step.title}</h2>
-                <p>{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <section className="hiw-section hiw-section-mist">
+        <div className="hiw-wrap">
+          <header className="hiw-section-head wide">
+            <p className="hiw-eyebrow">Repair stages</p>
+            <h2>Seven stages from received to completed.</h2>
+            <p>
+              Every ticket follows the same path, so “in progress” always means
+              something specific.
+            </p>
+          </header>
 
-        <div className="marketing-stages">
-          <h2>The seven repair stages</h2>
-          <p>
-            Every ticket moves through the same visible pipeline so customers
-            always know what “in progress” really means.
-          </p>
-          <ol>
-            {stages.map((stage, index) => (
-              <li key={stage}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                {stage}
-              </li>
-            ))}
+          <ol className="hiw-timeline">
+            {stages.map((stage, index) => {
+              const Icon = stage.icon;
+              return (
+                <li key={stage.name}>
+                  <div className="hiw-timeline-node">
+                    <Icon size={16} strokeWidth={2} />
+                  </div>
+                  <div>
+                    <span>0{index + 1}</span>
+                    <p>{stage.name}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </section>
 
-      <section className="marketing-cta">
-        <div className="marketing-cta-inner">
-          <h2>Ready to check a ticket?</h2>
-          <p>Use your Repair ID and phone number on the tracking page.</p>
-          <div className="marketing-cta-actions">
-            <Link to="/track" className="marketing-btn marketing-btn-primary">
-              Track a repair
+      <section className="hiw-cta">
+        <div className="hiw-wrap hiw-cta-inner">
+          <p className="hiw-eyebrow light">Ready when you are</p>
+          <h2>Check a ticket when you need an update.</h2>
+          <p>
+            Sign in, enter your Repair ID and phone number, and follow the
+            latest stage.
+          </p>
+          <div className="hiw-cta-actions">
+            <Link to="/track" className="hiw-btn hiw-btn-lavender">
+              Track Your Repair
             </Link>
-            <Link
-              to="/features"
-              className="marketing-btn marketing-btn-secondary"
-            >
-              Explore features
+            <Link to="/features" className="hiw-text-link light">
+              Explore Features
             </Link>
           </div>
         </div>
