@@ -408,15 +408,22 @@
 }
 
 .staff-profile-card {
-  max-width: 480px;
-  padding: 8px 16px;
+  width: 100%;
+  padding: 8px 20px;
+}
+
+.staff-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
 }
 
 .staff-profile-row {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
-  padding: 12px 0;
+  padding: 14px 0;
   border-bottom: 1px solid #f1ebf7;
 }
 
@@ -425,14 +432,17 @@
 }
 
 .staff-profile-row span {
+  flex-shrink: 0;
   color: var(--staff-muted, #6d6478);
   font-size: 13px;
 }
 
 .staff-profile-row strong {
+  max-width: 70%;
   font-size: 13px;
   font-weight: 600;
   text-align: right;
+  word-break: break-word;
   text-transform: capitalize;
 }
 
@@ -445,7 +455,8 @@
 @media (max-width: 720px) {
   .staff-stats-grid,
   .staff-form-grid,
-  .staff-repair-meta {
+  .staff-repair-meta,
+  .staff-profile-grid {
     grid-template-columns: 1fr;
   }
 
@@ -460,5 +471,9 @@
 
   .staff-stat-card strong {
     font-size: 24px;
+  }
+
+  .staff-profile-row strong {
+    max-width: 65%;
   }
 }

@@ -1,4 +1,5 @@
 
+const mongoose = require("mongoose");
 const User = require("../models/User");
 const Repair = require("../models/Repair");
 const bcrypt = require("bcryptjs");
@@ -87,27 +88,50 @@ const getTechnicians = async (req, res) => {
         $group: {
           _id: "$technician",
           assignedRepairs: { $sum: 1 },
+          activeAssignedRepairs: {
+            $sum: {
+              $cond: [
+                { $ne: ["$repairStatus", "Completed"] },
+                1,
+                0,
+              ],
+            },
+          },
         },
       },
     ]);
 
     const countByTechnician = Object.fromEntries(
-      repairCounts.map((item) => [item._id.toString(), item.assignedRepairs])
+      repairCounts.map((item) => [
+        item._id.toString(),
+        {
+          assignedRepairs: item.assignedRepairs,
+          activeAssignedRepairs: item.activeAssignedRepairs,
+        },
+      ])
     );
 
     return res.status(200).json({
       success: true,
       count: technicians.length,
-      technicians: technicians.map((technician) => ({
-        id: technician._id,
-        name: technician.name,
-        email: technician.email,
-        phone: technician.phone,
-        role: technician.role,
-        isActive: technician.isActive,
-        createdAt: technician.createdAt,
-        assignedRepairs: countByTechnician[technician._id.toString()] || 0,
-      })),
+      technicians: technicians.map((technician) => {
+        const counts = countByTechnician[technician._id.toString()] || {
+          assignedRepairs: 0,
+          activeAssignedRepairs: 0,
+        };
+
+        return {
+          id: technician._id,
+          name: technician.name,
+          email: technician.email,
+          phone: technician.phone,
+          role: technician.role,
+          isActive: technician.isActive,
+          createdAt: technician.createdAt,
+          assignedRepairs: counts.assignedRepairs,
+          activeAssignedRepairs: counts.activeAssignedRepairs,
+        };
+      }),
     });
   } catch (error) {
     console.error("Get technicians error:", error.message);
@@ -119,4 +143,143 @@ const getTechnicians = async (req, res) => {
   }
 };
 
-module.exports = { createTechnician, getTechnicians };
+// Admin soft-deactivates a technician account
+const deactivateTechnician = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid technician ID.",
+      });
+    }
+
+    if (req.user.id === id) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot deactivate your own account.",
+      });
+    }
+
+    const technician = await User.findOne({
+      _id: id,
+      role: "technician",
+    });
+
+    if (!technician) {
+      return res.status(404).json({
+        success: false,
+        message: "Technician not found.",
+      });
+    }
+
+    if (!technician.isActive) {
+      return res.status(400).json({
+        success: false,
+        message: "Technician is already inactive.",
+      });
+    }
+
+    const activeAssignedRepairs = await Repair.countDocuments({
+      technician: technician._id,
+      repairStatus: { $ne: "Completed" },
+    });
+
+    if (activeAssignedRepairs > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `This technician still has ${activeAssignedRepairs} active assigned repair${
+          activeAssignedRepairs === 1 ? "" : "s"
+        }. Reassign those repairs before deactivating.`,
+        activeAssignedRepairs,
+      });
+    }
+
+    technician.isActive = false;
+    await technician.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Technician account deactivated successfully.",
+      technician: {
+        id: technician._id,
+        name: technician.name,
+        email: technician.email,
+        phone: technician.phone,
+        role: technician.role,
+        isActive: technician.isActive,
+      },
+    });
+  } catch (error) {
+    console.error("Deactivate technician error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while deactivating technician.",
+    });
+  }
+};
+
+// Admin reactivates a technician account
+const reactivateTechnician = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid technician ID.",
+      });
+    }
+
+    const technician = await User.findOne({
+      _id: id,
+      role: "technician",
+    });
+
+    if (!technician) {
+      return res.status(404).json({
+        success: false,
+        message: "Technician not found.",
+      });
+    }
+
+    if (technician.isActive) {
+      return res.status(400).json({
+        success: false,
+        message: "Technician is already active.",
+      });
+    }
+
+    technician.isActive = true;
+    await technician.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Technician account reactivated successfully.",
+      technician: {
+        id: technician._id,
+        name: technician.name,
+        email: technician.email,
+        phone: technician.phone,
+        role: technician.role,
+        isActive: technician.isActive,
+      },
+    });
+  } catch (error) {
+    console.error("Reactivate technician error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while reactivating technician.",
+    });
+  }
+};
+
+module.exports = {
+  createTechnician,
+  getTechnicians,
+  deactivateTechnician,
+  reactivateTechnician,
+};

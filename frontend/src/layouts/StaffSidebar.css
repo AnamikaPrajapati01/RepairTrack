@@ -180,8 +180,9 @@
 }
 
 .staff-shell-content {
+  width: 100%;
+  box-sizing: border-box;
   padding: 24px 28px 32px;
-  max-width: 1180px;
 }
 
 .staff-sidebar-backdrop {
