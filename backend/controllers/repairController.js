@@ -8,6 +8,12 @@ const crypto = require("crypto");
 const StatusHistory = require("../models/StatusHistory");
 const Notification = require("../models/Notification");
 const sendEmail = require("../services/emailService");
+const {
+  ISSUE_CATEGORIES,
+  isValidIssueCategory,
+  buildCategoryEstimate,
+  addCalendarDays,
+} = require("../utils/repairEstimation");
 
 // Generate a unique Repair ID
 const generateRepairId = () => {
@@ -82,6 +88,46 @@ const sendRepairReceivedNotification = async (repair) => {
 const escapeRegex = (value) =>
   String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// Preview historical median estimate for an issue category (no customer data exposed)
+const getEstimationPreview = async (req, res) => {
+  try {
+    const issueCategory = String(req.query.issueCategory || "").trim();
+
+    if (!issueCategory) {
+      return res.status(400).json({
+        success: false,
+        message: "Issue category is required.",
+        categories: ISSUE_CATEGORIES,
+      });
+    }
+
+    if (!isValidIssueCategory(issueCategory)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid issue category.",
+        categories: ISSUE_CATEGORIES,
+      });
+    }
+
+    const estimate = await buildCategoryEstimate(issueCategory, {
+      fromDate: new Date(),
+    });
+
+    return res.status(200).json({
+      success: true,
+      ...estimate,
+      categories: ISSUE_CATEGORIES,
+    });
+  } catch (error) {
+    console.error("Estimation preview error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while calculating estimation preview.",
+    });
+  }
+};
+
 // Register a new repair
 const createRepair = async (req, res) => {
   try {
@@ -89,9 +135,11 @@ const createRepair = async (req, res) => {
       customer,
       device,
       problemDescription,
+      issueCategory,
       repairCost,
       estimatedDuration,
       actualDuration,
+      estimatedDurationDays,
     } = req.body;
 
     // Technicians are always assigned to themselves; ignore any body technician ID
@@ -104,6 +152,14 @@ const createRepair = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Customer, device, and problem description are required.",
+      });
+    }
+
+    if (!issueCategory || !isValidIssueCategory(issueCategory)) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid issue category is required.",
+        categories: ISSUE_CATEGORIES,
       });
     }
 
@@ -166,6 +222,22 @@ const createRepair = async (req, res) => {
       }
     }
 
+    let manualDays = null;
+    if (
+      estimatedDurationDays !== undefined &&
+      estimatedDurationDays !== null &&
+      estimatedDurationDays !== ""
+    ) {
+      manualDays = Number(estimatedDurationDays);
+      if (Number.isNaN(manualDays) || manualDays < 0) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Estimated duration (days) must be a valid non-negative number.",
+        });
+      }
+    }
+
     const existingCustomer = await Customer.findById(customer);
 
     if (!existingCustomer) {
@@ -204,17 +276,46 @@ const createRepair = async (req, res) => {
       });
     }
 
+    const receivedAt = new Date();
+    const autoEstimate = await buildCategoryEstimate(issueCategory, {
+      fromDate: receivedAt,
+    });
+
+    let resolvedDays = null;
+    let estimationSource = null;
+
+    // Manual estimate wins when provided; never overwrite it with automatic
+    if (manualDays !== null) {
+      resolvedDays = manualDays;
+      estimationSource = "manual";
+    } else if (autoEstimate.canEstimate) {
+      resolvedDays = autoEstimate.estimatedDurationDays;
+      estimationSource = "automatic";
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: autoEstimate.message,
+        estimation: autoEstimate,
+      });
+    }
+
+    const estimatedCompletionDate = addCalendarDays(receivedAt, resolvedDays);
+
     const repair = await Repair.create({
       repairId: generateRepairId(),
       customer,
       device,
       technician: technicianId,
       problemDescription: problemDescription.trim(),
+      issueCategory: String(issueCategory).trim(),
       repairCost: parsedCost,
       estimatedDuration: parsedEstimated,
       actualDuration: parsedActual,
+      estimatedDurationDays: resolvedDays,
+      estimatedCompletionDate,
+      estimationSource,
       repairStatus: "Received",
-      receivedAt: new Date(),
+      receivedAt,
     });
 
     await sendRepairReceivedNotification(repair);
@@ -228,6 +329,17 @@ const createRepair = async (req, res) => {
       success: true,
       message: "Repair registered successfully.",
       repair: populatedRepair,
+      estimation: {
+        estimatedDurationDays: resolvedDays,
+        estimatedCompletionDate,
+        estimationSource,
+        sampleCount: autoEstimate.sampleCount,
+        canEstimate: autoEstimate.canEstimate,
+        message:
+          estimationSource === "automatic"
+            ? autoEstimate.message
+            : "Manual estimate saved.",
+      },
     });
   } catch (error) {
     console.error("Repair registration error:", error.message);
@@ -483,9 +595,12 @@ const updateRepairStatus = async (req, res) => {
     repair.repairStatus = status;
 
     if (status === "Completed") {
-      repair.completedAt = new Date();
+      const completedAt = new Date();
+      repair.completedAt = completedAt;
+      repair.actualCompletionDate = completedAt;
     } else {
       repair.completedAt = undefined;
+      repair.actualCompletionDate = undefined;
     }
 
     await repair.save();
@@ -696,10 +811,15 @@ const trackRepair = async (req, res) => {
             }
           : null,
         problemDescription: repair.problemDescription,
+        issueCategory: repair.issueCategory || null,
         repairStatus: repair.repairStatus,
         estimatedDuration: repair.estimatedDuration,
+        estimatedDurationDays: repair.estimatedDurationDays,
+        estimatedCompletionDate: repair.estimatedCompletionDate,
+        estimationSource: repair.estimationSource || null,
         receivedAt: repair.receivedAt,
         completedAt: repair.completedAt,
+        actualCompletionDate: repair.actualCompletionDate,
         history,
       },
     });
@@ -924,10 +1044,12 @@ const updateRepair = async (req, res) => {
 
     const {
       problemDescription,
+      issueCategory,
       diagnosis,
       repairCost,
       estimatedDuration,
       actualDuration,
+      estimatedDurationDays,
       technician,
     } = req.body;
 
@@ -940,6 +1062,17 @@ const updateRepair = async (req, res) => {
         });
       }
       repair.problemDescription = value;
+    }
+
+    if (issueCategory !== undefined) {
+      if (!isValidIssueCategory(issueCategory)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid issue category.",
+          categories: ISSUE_CATEGORIES,
+        });
+      }
+      repair.issueCategory = String(issueCategory).trim();
     }
 
     if (diagnosis !== undefined) {
@@ -984,6 +1117,29 @@ const updateRepair = async (req, res) => {
           });
         }
         repair.actualDuration = duration;
+      }
+    }
+
+    // Explicit manual day estimate update (does not auto-overwrite unless provided)
+    if (estimatedDurationDays !== undefined) {
+      if (estimatedDurationDays === null || estimatedDurationDays === "") {
+        repair.estimatedDurationDays = null;
+        repair.estimatedCompletionDate = null;
+        repair.estimationSource = undefined;
+      } else {
+        const days = Number(estimatedDurationDays);
+        if (Number.isNaN(days) || days < 0) {
+          return res.status(400).json({
+            success: false,
+            message:
+              "Estimated duration (days) must be a valid non-negative number.",
+          });
+        }
+
+        const start = repair.receivedAt || repair.createdAt || new Date();
+        repair.estimatedDurationDays = days;
+        repair.estimatedCompletionDate = addCalendarDays(start, days);
+        repair.estimationSource = "manual";
       }
     }
 
@@ -1036,6 +1192,7 @@ const updateRepair = async (req, res) => {
 
 module.exports = {
   createRepair,
+  getEstimationPreview,
   getRepairs,
   updateRepairStatus,
   getRepairHistory,

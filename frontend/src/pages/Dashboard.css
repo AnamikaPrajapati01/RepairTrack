@@ -377,6 +377,13 @@
   overflow-wrap: anywhere;
 }
 
+.repair-detail-item .estimate-note {
+  color: #8a7c9a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
 .repair-detail-problem {
   grid-column: 1 / -1;
 }

@@ -6,6 +6,7 @@ const router = express.Router();
 
 const {
   createRepair,
+  getEstimationPreview,
   getRepairs,
   updateRepairStatus,
   getRepairHistory,
@@ -26,6 +27,14 @@ router.post(
   protect,
   authorizeRoles("admin", "technician"),
   createRepair
+);
+
+// Historical median estimate preview (aggregate only; no customer details)
+router.get(
+  "/estimation-preview",
+  protect,
+  authorizeRoles("admin", "technician"),
+  getEstimationPreview
 );
 
 // Get all repairs (non-archived by default; admin can pass archived=true)

@@ -34,6 +34,20 @@ const repairSchema = new mongoose.Schema(
       trim: true,
     },
 
+    issueCategory: {
+      type: String,
+      enum: [
+        "Screen Problem",
+        "Battery Problem",
+        "Keyboard Problem",
+        "Charging Problem",
+        "Software Problem",
+        "Operating System Problem",
+        "Hardware Problem",
+        "Other",
+      ],
+    },
+
     diagnosis: {
       type: String,
       default: "",
@@ -62,6 +76,26 @@ const repairSchema = new mongoose.Schema(
     actualDuration: {
       type: Number,
       default: null,
+    },
+
+    estimatedDurationDays: {
+      type: Number,
+      default: null,
+    },
+
+    estimatedCompletionDate: {
+      type: Date,
+      default: null,
+    },
+
+    actualCompletionDate: {
+      type: Date,
+      default: null,
+    },
+
+    estimationSource: {
+      type: String,
+      enum: ["automatic", "manual"],
     },
 
     repairCost: {

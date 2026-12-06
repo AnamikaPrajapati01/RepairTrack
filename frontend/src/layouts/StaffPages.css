@@ -284,6 +284,38 @@
   margin-top: 8px;
 }
 
+.staff-estimate-box {
+  padding: 14px 16px;
+  border: 1px solid var(--staff-line, #e8e0f0);
+  border-radius: 10px;
+  background: #fbf8ff;
+}
+
+.staff-estimate-box strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.staff-estimate-box p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.staff-estimate-override {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--staff-muted, #6d6478);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.staff-muted {
+  color: var(--staff-muted, #6d6478);
+}
+
 .staff-alert {
   margin-bottom: 14px;
   padding: 10px 12px;

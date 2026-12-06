@@ -5,6 +5,8 @@ import {
   API_URL,
   formatDate,
   formatDateTime,
+  formatDurationDays,
+  formatEstimationSource,
   getStatusClass,
   getToken,
   jsonHeaders,
@@ -302,6 +304,10 @@ function TechRepairs({
                     <strong>{formatDate(repair.receivedAt)}</strong>
                   </div>
                   <div>
+                    <span>Issue Category</span>
+                    <strong>{repair.issueCategory || "—"}</strong>
+                  </div>
+                  <div>
                     <span>Problem</span>
                     <strong>{repair.problemDescription || "N/A"}</strong>
                   </div>
@@ -313,6 +319,24 @@ function TechRepairs({
                     <span>Cost</span>
                     <strong>
                       {repair.repairCost != null ? repair.repairCost : "—"}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Est. Duration</span>
+                    <strong>
+                      {formatDurationDays(repair.estimatedDurationDays)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Est. Completion</span>
+                    <strong>
+                      {formatDate(repair.estimatedCompletionDate)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Estimate Source</span>
+                    <strong>
+                      {formatEstimationSource(repair.estimationSource)}
                     </strong>
                   </div>
                 </div>

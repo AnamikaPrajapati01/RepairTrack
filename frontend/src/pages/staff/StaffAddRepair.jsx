@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import {
   API_URL,
+  ISSUE_CATEGORIES,
   authHeaders,
+  formatDate,
+  formatDurationDays,
   jsonHeaders,
 } from "../../utils/staffHelpers";
 
@@ -31,9 +34,13 @@ function StaffAddRepair({ mode = "admin" }) {
   const [newCustomer, setNewCustomer] = useState(emptyCustomer);
   const [newDevice, setNewDevice] = useState(emptyDevice);
   const [problemDescription, setProblemDescription] = useState("");
+  const [issueCategory, setIssueCategory] = useState("");
   const [repairCost, setRepairCost] = useState("");
   const [estimatedDuration, setEstimatedDuration] = useState("");
   const [actualDuration, setActualDuration] = useState("");
+  const [manualEstimateDays, setManualEstimateDays] = useState("");
+  const [estimatePreview, setEstimatePreview] = useState(null);
+  const [estimateLoading, setEstimateLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -116,6 +123,55 @@ function StaffAddRepair({ mode = "admin" }) {
     loadDevices(selectedCustomerId).catch((err) => setError(err.message));
   }, [customerMode, selectedCustomerId]);
 
+  useEffect(() => {
+    if (!issueCategory) {
+      setEstimatePreview(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const loadEstimate = async () => {
+      try {
+        setEstimateLoading(true);
+        const response = await fetch(
+          `${API_URL}/repairs/estimation-preview?issueCategory=${encodeURIComponent(
+            issueCategory
+          )}`,
+          { headers: authHeaders() }
+        );
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load estimate preview.");
+        }
+
+        if (!cancelled) {
+          setEstimatePreview(data);
+          if (data.canEstimate) {
+            setManualEstimateDays("");
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setEstimatePreview({
+            canEstimate: false,
+            sampleCount: 0,
+            message: err.message,
+          });
+        }
+      } finally {
+        if (!cancelled) setEstimateLoading(false);
+      }
+    };
+
+    loadEstimate();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [issueCategory]);
+
   const ensureCustomer = async () => {
     if (customerMode === "existing") {
       if (!selectedCustomerId) {
@@ -173,8 +229,18 @@ function StaffAddRepair({ mode = "admin" }) {
       if (!isTechnician && !selectedTechnicianId) {
         throw new Error("Select a technician for this repair.");
       }
+      if (!issueCategory) {
+        throw new Error("Select an issue category.");
+      }
       if (!problemDescription.trim()) {
         throw new Error("Problem description is required.");
+      }
+
+      const needsManualEstimate = !estimatePreview?.canEstimate;
+      if (needsManualEstimate && manualEstimateDays === "") {
+        throw new Error(
+          "Enter an estimated duration in days (not enough similar completed repairs for automatic estimation)."
+        );
       }
 
       const customerId = await ensureCustomer();
@@ -184,11 +250,16 @@ function StaffAddRepair({ mode = "admin" }) {
         customer: customerId,
         device: deviceId,
         problemDescription: problemDescription.trim(),
+        issueCategory,
         repairCost: repairCost === "" ? 0 : Number(repairCost),
         estimatedDuration:
           estimatedDuration === "" ? null : Number(estimatedDuration),
         actualDuration: actualDuration === "" ? null : Number(actualDuration),
       };
+
+      if (manualEstimateDays !== "") {
+        payload.estimatedDurationDays = Number(manualEstimateDays);
+      }
 
       if (!isTechnician) {
         payload.technician = selectedTechnicianId;
@@ -452,6 +523,23 @@ function StaffAddRepair({ mode = "admin" }) {
           )}
 
           <div className="staff-field full">
+            <label>Issue Category</label>
+            <select
+              className="staff-select"
+              value={issueCategory}
+              onChange={(event) => setIssueCategory(event.target.value)}
+              required
+            >
+              <option value="">Select issue category</option>
+              {ISSUE_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="staff-field full">
             <label>Problem Description</label>
             <textarea
               className="staff-textarea"
@@ -460,6 +548,72 @@ function StaffAddRepair({ mode = "admin" }) {
               required
             />
           </div>
+
+          {issueCategory ? (
+            <div className="staff-field full">
+              <div className="staff-estimate-box">
+                <strong>Repair Time Estimate</strong>
+                {estimateLoading ? (
+                  <p className="staff-muted">Calculating from history...</p>
+                ) : estimatePreview?.canEstimate ? (
+                  <>
+                    <p>
+                      Automatic estimate:{" "}
+                      <strong>
+                        {formatDurationDays(
+                          estimatePreview.estimatedDurationDays
+                        )}
+                      </strong>{" "}
+                      · Expected around{" "}
+                      <strong>
+                        {formatDate(estimatePreview.estimatedCompletionDate)}
+                      </strong>
+                    </p>
+                    <p className="staff-muted">
+                      Based on {estimatePreview.sampleCount} similar completed
+                      repairs (median). This is an estimate, not a guarantee.
+                    </p>
+                    <label className="staff-estimate-override">
+                      Optional manual override (days)
+                      <input
+                        className="staff-input"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={manualEstimateDays}
+                        onChange={(event) =>
+                          setManualEstimateDays(event.target.value)
+                        }
+                        placeholder="Leave blank to use automatic"
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <p className="staff-muted">
+                      {estimatePreview?.message ||
+                        "Not enough similar completed repairs for automatic estimation."}
+                    </p>
+                    <label className="staff-estimate-override">
+                      Manual estimated duration (days)
+                      <input
+                        className="staff-input"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={manualEstimateDays}
+                        onChange={(event) =>
+                          setManualEstimateDays(event.target.value)
+                        }
+                        placeholder="e.g. 4"
+                        required
+                      />
+                    </label>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : null}
 
           <div className="staff-field">
             <label>Repair Cost</label>
@@ -482,7 +636,7 @@ function StaffAddRepair({ mode = "admin" }) {
               step="0.5"
               value={estimatedDuration}
               onChange={(event) => setEstimatedDuration(event.target.value)}
-              placeholder="e.g. 4"
+              placeholder="Optional"
             />
           </div>
           <div className="staff-field">

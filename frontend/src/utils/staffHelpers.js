@@ -10,6 +10,30 @@ export const repairStatuses = [
   "Completed",
 ];
 
+export const ISSUE_CATEGORIES = [
+  "Screen Problem",
+  "Battery Problem",
+  "Keyboard Problem",
+  "Charging Problem",
+  "Software Problem",
+  "Operating System Problem",
+  "Hardware Problem",
+  "Other",
+];
+
+export function formatEstimationSource(source) {
+  if (source === "automatic") return "Automatic";
+  if (source === "manual") return "Manual";
+  return "—";
+}
+
+export function formatDurationDays(days) {
+  if (days === undefined || days === null || days === "") return "—";
+  const value = Number(days);
+  if (Number.isNaN(value)) return "—";
+  return `${value} day${value === 1 ? "" : "s"}`;
+}
+
 export const ACTIVE_STATUSES = [
   "Received",
   "Diagnosing",

@@ -408,6 +408,24 @@ function Dashboard() {
                             <strong>{formatDate(repair.receivedAt)}</strong>
                           </div>
 
+                          <div className="repair-detail-item">
+                            <span>Issue Category</span>
+                            <strong>
+                              {repair.issueCategory || "Not available"}
+                            </strong>
+                          </div>
+
+                          <div className="repair-detail-item">
+                            <span>Estimated Completion</span>
+                            <strong>
+                              {formatDate(repair.estimatedCompletionDate)}
+                            </strong>
+                            <small className="estimate-note">
+                              Estimate only — may change if parts are delayed
+                              or diagnosis changes.
+                            </small>
+                          </div>
+
                           <div className="repair-detail-item repair-detail-problem">
                             <span>Reported Problem</span>
                             <strong>

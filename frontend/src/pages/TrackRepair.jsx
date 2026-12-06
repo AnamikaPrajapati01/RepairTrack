@@ -192,6 +192,12 @@ function TrackRepair() {
                 {repair.problemDescription}
               </p>
 
+              {repair.issueCategory ? (
+                <p>
+                  <strong>Issue Category:</strong> {repair.issueCategory}
+                </p>
+              ) : null}
+
               <p>
                 <strong>Current Status:</strong>{" "}
                 {repair.repairStatus}
@@ -201,6 +207,17 @@ function TrackRepair() {
                 <strong>Received:</strong>{" "}
                 {formatDate(repair.receivedAt)}
               </p>
+
+              {repair.estimatedCompletionDate ? (
+                <p>
+                  <strong>Estimated Completion:</strong>{" "}
+                  {formatDate(repair.estimatedCompletionDate)}
+                  <br />
+                  <small>
+                    This is an estimate only and may change.
+                  </small>
+                </p>
+              ) : null}
 
               {repair.completedAt && (
                 <p>
