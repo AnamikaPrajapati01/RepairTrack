@@ -17,7 +17,10 @@ const protect = (req, res, next) => {
     const token = authHeader.split(" ")[1];
 
     // Verify the token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(
+      token,
+      String(process.env.JWT_SECRET || "").trim()
+    );
 
     // Attach authenticated user information to the request
     req.user = {

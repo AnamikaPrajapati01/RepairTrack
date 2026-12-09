@@ -19,7 +19,9 @@ const userSchema = new mongoose.Schema(
 
     password: {
       type: String,
-      required: true,
+      required: function requiredPassword() {
+        return this.authProvider === "local";
+      },
     },
 
     phone: {
@@ -31,6 +33,26 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["admin", "technician", "customer"],
       default: "customer",
+    },
+
+    authProvider: {
+      type: String,
+      enum: ["local", "clerk", "google"],
+      default: "local",
+    },
+
+    clerkId: {
+      type: String,
+      default: null,
+      sparse: true,
+      unique: true,
+    },
+
+    googleId: {
+      type: String,
+      default: null,
+      sparse: true,
+      unique: true,
     },
 
     isActive: {

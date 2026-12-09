@@ -4,7 +4,55 @@ const User = require("../models/User");
 const Customer = require("../models/Customer");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { createClerkClient, verifyToken } = require("@clerk/backend");
 const sendEmail = require("../services/emailService");
+
+const signAuthToken = (user) =>
+  jwt.sign(
+    {
+      id: user._id,
+      role: user.role,
+    },
+    String(process.env.JWT_SECRET || "").trim(),
+    { expiresIn: "7d" }
+  );
+
+const formatAuthUser = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  phone: user.phone || "",
+  role: user.role,
+  authProvider: user.authProvider || "local",
+  needsPhone: !String(user.phone || "").trim(),
+});
+
+const isSocialCustomerAccount = (user) =>
+  user.authProvider === "clerk" ||
+  user.authProvider === "google" ||
+  Boolean(user.clerkId);
+
+const ensureCustomerProfile = async (user, name, email) => {
+  let customer = await Customer.findOne({ user: user._id });
+
+  if (!customer) {
+    customer = await Customer.findOne({ email });
+    if (customer && !customer.user) {
+      customer.user = user._id;
+      customer.name = customer.name || name;
+      await customer.save();
+    } else if (!customer) {
+      customer = await Customer.create({
+        name: name || user.name,
+        email,
+        phone: user.phone || "",
+        user: user._id,
+      });
+    }
+  }
+
+  return customer;
+};
 
 // Register a new customer
 const registerUser = async (req, res) => {
@@ -48,6 +96,7 @@ const registerUser = async (req, res) => {
       password: hashedPassword,
       phone,
       role: "customer",
+      authProvider: "local",
     });
 
     // Create the customer's repair-related profile
@@ -58,30 +107,18 @@ const registerUser = async (req, res) => {
       user: user._id,
     });
 
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    const token = signAuthToken(user);
 
     return res.status(201).json({
       success: true,
       message: "Customer registered successfully.",
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        role: user.role,
-      },
+      user: formatAuthUser(user),
     });
   } catch (error) {
     // Remove the user if customer profile creation failed
     if (user) {
+      await Customer.deleteMany({ user: user._id });
       await User.findByIdAndDelete(user._id);
     }
 
@@ -130,10 +167,18 @@ const loginUser = async (req, res) => {
       });
     }
 
+    if (isSocialCustomerAccount(user) && !user.password) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "This account uses Google Sign-In. Please continue with Google.",
+      });
+    }
+
     // Compare entered password with hashed password
     const isPasswordValid = await bcrypt.compare(
       password,
-      user.password
+      user.password || ""
     );
 
     if (!isPasswordValid) {
@@ -143,27 +188,13 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Generate JWT token
-    const token = jwt.sign(
-      {
-        id: user._id,
-        role: user.role,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
+    const token = signAuthToken(user);
 
     return res.status(200).json({
       success: true,
       message: "Login successful.",
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        role: user.role,
-      },
+      user: formatAuthUser(user),
     });
   } catch (error) {
     console.error("Login error:", error.message);
@@ -171,6 +202,199 @@ const loginUser = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Server error during login.",
+    });
+  }
+};
+
+// Customer social sign-in via Clerk (Google, etc.)
+const clerkAuth = async (req, res) => {
+  let createdUser = null;
+
+  try {
+    const clerkToken = String(req.body.token || "").trim();
+
+    if (!clerkToken) {
+      return res.status(400).json({
+        success: false,
+        message: "Clerk session token is required.",
+      });
+    }
+
+    if (!process.env.CLERK_SECRET_KEY) {
+      return res.status(500).json({
+        success: false,
+        message: "Clerk Sign-In is not configured on the server.",
+      });
+    }
+
+    const authorizedParties = [
+      process.env.FRONTEND_URL,
+      "http://localhost:5173",
+      "http://127.0.0.1:5173",
+    ]
+      .map((value) => String(value || "").trim())
+      .filter(Boolean);
+
+    const verified = await verifyToken(clerkToken, {
+      secretKey: String(process.env.CLERK_SECRET_KEY || "").trim(),
+      authorizedParties,
+    });
+
+    const clerkId = verified?.sub;
+    if (!clerkId) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid Clerk session.",
+      });
+    }
+
+    const clerk = createClerkClient({
+      secretKey: process.env.CLERK_SECRET_KEY,
+    });
+    const clerkUser = await clerk.users.getUser(clerkId);
+
+    const primaryEmail =
+      clerkUser.emailAddresses?.find(
+        (item) => item.id === clerkUser.primaryEmailAddressId
+      ) || clerkUser.emailAddresses?.[0];
+
+    const email = String(primaryEmail?.emailAddress || "")
+      .toLowerCase()
+      .trim();
+    const name = String(
+      [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ") ||
+        email.split("@")[0] ||
+        "Customer"
+    ).trim();
+    const primaryPhone =
+      clerkUser.phoneNumbers?.find(
+        (item) => item.id === clerkUser.primaryPhoneNumberId
+      ) || clerkUser.phoneNumbers?.[0];
+    const phone = String(primaryPhone?.phoneNumber || "").trim();
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "Your Google/Clerk account must include a verified email.",
+      });
+    }
+
+    let user =
+      (await User.findOne({ clerkId })) || (await User.findOne({ email }));
+
+    if (user) {
+      if (!user.isActive) {
+        return res.status(403).json({
+          success: false,
+          message:
+            "Your account is inactive. Please contact the administrator.",
+        });
+      }
+
+      if (user.role !== "customer") {
+        return res.status(403).json({
+          success: false,
+          message: "Google Sign-In is available for customer accounts only.",
+        });
+      }
+
+      user.clerkId = clerkId;
+      user.authProvider = "clerk";
+      if (name) user.name = name;
+      if (phone && !user.phone) user.phone = phone;
+      await user.save();
+    } else {
+      user = await User.create({
+        name,
+        email,
+        phone: phone || "",
+        role: "customer",
+        authProvider: "clerk",
+        clerkId,
+      });
+      createdUser = user;
+
+      await Customer.create({
+        name,
+        email,
+        phone: phone || "",
+        user: user._id,
+      });
+    }
+
+    await ensureCustomerProfile(user, name, email);
+
+    const token = signAuthToken(user);
+
+    return res.status(200).json({
+      success: true,
+      message: "Google Sign-In successful.",
+      token,
+      user: formatAuthUser(user),
+    });
+  } catch (error) {
+    if (createdUser) {
+      await Customer.deleteMany({ user: createdUser._id });
+      await User.findByIdAndDelete(createdUser._id);
+    }
+
+    console.error("Clerk auth error:", error.message);
+
+    const clerkMessage = String(error?.message || "");
+    const isTokenProblem =
+      /jwt|token|authorized.?part|azp|signature|expired/i.test(clerkMessage);
+
+    return res.status(isTokenProblem ? 401 : 500).json({
+      success: false,
+      message: isTokenProblem
+        ? "Clerk session could not be verified. Confirm CLERK_SECRET_KEY matches the frontend publishable key, and that http://localhost:5173 is allowed."
+        : "Server error during Google Sign-In.",
+    });
+  }
+};
+
+// Authenticated customer completes phone after Google Sign-In
+const completeProfile = async (req, res) => {
+  try {
+    const phone = String(req.body.phone || "").trim();
+
+    if (!phone) {
+      return res.status(400).json({
+        success: false,
+        message: "Phone number is required for repair tracking.",
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+
+    if (!user || user.role !== "customer") {
+      return res.status(403).json({
+        success: false,
+        message: "Only customers can update this profile field.",
+      });
+    }
+
+    user.phone = phone;
+    await user.save();
+
+    const customer = await Customer.findOne({ user: user._id });
+    if (customer) {
+      customer.phone = phone;
+      customer.name = customer.name || user.name;
+      await customer.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      user: formatAuthUser(user),
+    });
+  } catch (error) {
+    console.error("Complete profile error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while updating profile.",
     });
   }
 };
@@ -189,7 +413,10 @@ const getMe = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      user,
+      user: {
+        ...user.toObject(),
+        needsPhone: !String(user.phone || "").trim(),
+      },
     });
   } catch (error) {
     console.error("Get current user error:", error.message);
@@ -223,6 +450,10 @@ const forgotPassword = async (req, res) => {
     };
 
     if (!user || !user.isActive) {
+      return res.status(200).json(genericResponse);
+    }
+
+    if (isSocialCustomerAccount(user) && !user.password) {
       return res.status(200).json(genericResponse);
     }
 
@@ -321,6 +552,8 @@ const resetPassword = async (req, res) => {
 module.exports = {
   registerUser,
   loginUser,
+  clerkAuth,
+  completeProfile,
   getMe,
   forgotPassword,
   resetPassword,

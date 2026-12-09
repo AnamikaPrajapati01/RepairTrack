@@ -18,7 +18,7 @@ const customerSchema = new mongoose.Schema(
 
     phone: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
 

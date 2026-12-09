@@ -8,6 +8,7 @@ import Features from "./pages/Features";
 import HowItWorks from "./pages/HowItWorks";
 import TrackRepair from "./pages/TrackRepair";
 import Auth from "./pages/Auth";
+import ClerkSSOCallback from "./pages/ClerkSSOCallback";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
@@ -36,6 +37,8 @@ function App() {
 
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/register" element={<Auth mode="register" />} />
+        <Route path="/login/sso-callback" element={<ClerkSSOCallback />} />
+        <Route path="/register/sso-callback" element={<ClerkSSOCallback />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
